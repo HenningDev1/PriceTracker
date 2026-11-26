@@ -60,7 +60,7 @@ public static partial class SteamService
             var items = JsonNode.Parse(json)?["response"]?["store_items"]?.AsArray();
             if (items == null) continue;
 
-            // appdetails' price_overview is the most reliable source for regular price + discount.
+            // appdetails' price_overview: fallback for games where GetItems has no purchase option.
             JsonNode? overview = null;
             try
             {
@@ -86,7 +86,10 @@ public static partial class SteamService
                 decimal? regular = Cents(bpo?["original_price_in_cents"]) ?? price;
                 int discount = (int?)bpo?["discount_pct"] ?? 0;
                 var ov = overview?[appId.ToString()]?["data"] is JsonObject od ? od["price_overview"] : null;
-                if (ov != null)
+                // Only a fallback: appdetails reports the cheapest package, which can be an
+                // owners-only upgrade (e.g. Yakuza Kiwami: 1,99 € upgrade vs 19,99 € game).
+                // GetItems' best_purchase_option is the normal game.
+                if (ov != null && price == null)
                 {
                     price = Cents(ov["final"]) ?? price;
                     regular = Cents(ov["initial"]) ?? regular;
