@@ -6,6 +6,34 @@
              x:Class="PriceTracker.Views.DealsView"
              x:DataType="vm:DealsPageViewModel">
 
+  <UserControl.Styles>
+    <Style Selector="Border.compare">
+      <Setter Property="Background" Value="{DynamicResource ChipBg}" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Padding" Value="9,6" />
+    </Style>
+    <Style Selector="Border.compare.best">
+      <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+    </Style>
+    <Style Selector="Border.compare TextBlock.caps">
+      <Setter Property="FontSize" Value="10" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="LetterSpacing" Value="0.5" />
+      <Setter Property="Foreground" Value="{DynamicResource TextTertiaryBrush}" />
+    </Style>
+    <Style Selector="Border.compare TextBlock.num">
+      <Setter Property="FontSize" Value="13.5" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="FontFeatures" Value="+tnum" />
+    </Style>
+    <Style Selector="Border.compare.best TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+    </Style>
+    <Style Selector="Border.dealCard:pointerover">
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+    </Style>
+  </UserControl.Styles>
+
   <Grid RowDefinitions="Auto,Auto,*" Margin="28,26,28,0">
 
     <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,16">
@@ -52,7 +80,8 @@
         </ItemsControl.ItemsPanel>
         <ItemsControl.ItemTemplate>
           <DataTemplate DataType="vm:DealViewModel">
-            <Border Classes="card" Margin="0,0,14,14" ClipToBounds="True" Padding="0">
+            <Border Classes="card dealCard" Margin="0,0,14,14" ClipToBounds="True" Padding="0" Cursor="Hand"
+                    ToolTip.Tip="Click for details and price history" Tapped="OnCardTapped">
               <Grid RowDefinitions="140,*">
                 <Panel Background="{DynamicResource ChipBg}">
                   <Image Source="{Binding Image}" Stretch="UniformToFill" IsVisible="{Binding Wide}" />
@@ -68,21 +97,50 @@
                 </Panel>
                 <StackPanel Grid.Row="1" Margin="14,12,14,14" Spacing="8">
                   <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" FontSize="{DynamicResource FontL}" />
-                  <StackPanel Orientation="Horizontal" Spacing="8">
-                    <TextBlock Text="{Binding PriceText}" Classes="price h2" Foreground="{DynamicResource DealBrush}" />
-                    <TextBlock Text="{Binding OldPriceText}" Classes="strike small" VerticalAlignment="Bottom" Margin="0,0,0,3"
+                  <WrapPanel>
+                    <TextBlock Text="{Binding PriceText}" Classes="price h2" Foreground="{DynamicResource DealBrush}" Margin="0,0,8,0" />
+                    <TextBlock Text="{Binding OldPriceText}" Classes="strike small" VerticalAlignment="Bottom" Margin="0,0,8,3"
                                IsVisible="{Binding HasOldPrice}" />
-                  </StackPanel>
+                    <TextBlock Text="{Binding PriceSource}" Classes="sub small" VerticalAlignment="Bottom" Margin="0,0,0,3"
+                               IsVisible="{Binding HasPriceSource}" />
+                  </WrapPanel>
+
+                  <!-- Steam vs. key (or new vs. used): the cheaper one is highlighted -->
+                  <Grid ColumnDefinitions="*,8,*" IsVisible="{Binding HasCompare}">
+                    <Border Classes="compare" Classes.best="{Binding ACheaper}">
+                      <StackPanel Spacing="1">
+                        <TextBlock Text="{Binding ALabel}" Classes="caps" />
+                        <TextBlock Text="{Binding APrice}" Classes="num" />
+                      </StackPanel>
+                    </Border>
+                    <Border Grid.Column="2" Classes="compare" Classes.best="{Binding BCheaper}">
+                      <StackPanel Spacing="1">
+                        <TextBlock Text="{Binding BLabel}" Classes="caps" />
+                        <TextBlock Text="{Binding BPrice}" Classes="num" />
+                      </StackPanel>
+                    </Border>
+                  </Grid>
+
                   <TextBlock Text="{Binding Reason}" Classes="sub xs" TextWrapping="Wrap" MinHeight="30" />
-                  <StackPanel Orientation="Horizontal" Spacing="6">
-                    <Button Classes="accent" Command="{Binding OpenPrimaryCommand}" FontSize="{DynamicResource FontS}">
+                  <WrapPanel>
+                    <Button Classes="accent" Command="{Binding MainLink.OpenCommand}" IsVisible="{Binding MainLink, Converter={x:Static ObjectConverters.IsNotNull}}"
+                            FontSize="{DynamicResource FontS}" Margin="0,0,6,6">
                       <StackPanel Orientation="Horizontal" Spacing="5">
-                        <TextBlock Text="{Binding PrimaryLabel}" Foreground="{Binding $parent[Button].Foreground}" FontSize="{DynamicResource FontS}" />
+                        <TextBlock Text="{Binding MainLink.Label}" Foreground="{Binding $parent[Button].Foreground}" FontSize="{DynamicResource FontS}" />
                         <Path Classes="icon" Data="M14 4h6v6 M20 4l-9 9 M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" Width="11" Height="11" />
                       </StackPanel>
                     </Button>
-                    <Button Classes="link" Command="{Binding OpenSecondaryCommand}" IsVisible="{Binding HasSecondary}" Content="{Binding SecondaryLabel}" />
-                  </StackPanel>
+                    <ItemsControl ItemsSource="{Binding MoreLinks}">
+                      <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                      </ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="vm:DealLink">
+                          <Button Classes="link" Command="{Binding OpenCommand}" Content="{Binding Label}" Margin="0,0,6,6" />
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </WrapPanel>
                 </StackPanel>
               </Grid>
             </Border>

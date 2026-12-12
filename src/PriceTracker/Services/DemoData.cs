@@ -1,4 +1,6 @@
 using PriceTracker.Models;
+using PriceTracker.Wishlists.Models;
+using PriceTracker.Wishlists.Services;
 
 namespace PriceTracker.Services;
 
@@ -106,7 +108,72 @@ public static class DemoData
         foreach (var it in data.Items.Where(x => x.Name.Contains("RTX 4070"))) it.Folder = "RTX 4070 (Ti) SUPER";
         var settings = Storage.LoadSettings();
         settings.SteamProfile = "https://steamcommunity.com/id/example";
+
+        // The tracked items become a wishlist (exactly like an update does it), then dress it up a little
+        // and add a second, personal list.
+        var book = new WishlistBook();
+        WishlistMigration.Run(data, settings, book);
+        var tech = book.Lists[0];
+        tech.Name = "PC & Tech";
+        tech.Description = "Upgrades I'm waiting to get cheaper";
+        tech.Decor = new WishlistDecor { Cover = "Lagoon", Icon = "Chip", Pattern = "Grid", ShowShipping = true };
+        var shipping = new Dictionary<string, decimal> { ["Sony WH"] = 0m, ["LG Ultra"] = 6.99m, ["Apple iPhone"] = 0m, ["Samsung SSD"] = 4.99m, ["PlayStation"] = 0m, ["Zotac"] = 9.99m, ["GIGABYTE GeForce RTX 4070 Ti"] = 7.99m, ["Windforce"] = 6.99m };
+        foreach (var e in tech.Entries.SelectMany(e => e.IsFolder ? e.Children : [e]))
+        {
+            if (e.Price != null) e.Price.Shipping = shipping.FirstOrDefault(kv => e.Name.Contains(kv.Key)).Value;
+            e.GeizhalsHistoryFetched = DateTime.Now.AddHours(-2);
+        }
+        foreach (var e in tech.Entries)
+        {
+            if (e.Name.Contains("LG Ultra")) { e.Priority = 3; e.Note = "For the desk upgrade – wait for Black Friday"; }
+            if (e.Name.Contains("Sony WH")) e.Priority = 2;
+            if (e.IsFolder) e.IsExpanded = false;
+        }
+        var ssd = tech.Entries.FirstOrDefault(e => e.Name.Contains("Samsung SSD"));
+        if (ssd != null) ssd.ExtraPercent = null;
+
+        DemoProduct(tech, "Logitech MX Master 3S Graphite", "2814827", "https://gzhls.at/pix/cd/21/cd2119b36f4ba3ad-m.webp", 89.90m, 0m, "Amazon", 54, rnd);
+
+        var birthday = new Wishlist
+        {
+            Name = "Birthday",
+            Description = "Ideas for 12 March",
+            Decor = new WishlistDecor { Cover = "Sunset", Icon = "Gift", Pattern = "Confetti", Ranked = true, TintedCards = true },
+        };
+        DemoProduct(birthday, "Nintendo Switch 2 schwarz", "3461948", "https://gzhls.at/pix/ab/99/ab993936b6bdf411-m.webp", 469.00m, 0m, "Otto", 41, rnd, priority: 3);
+        DemoProduct(birthday, "LEGO Creator Expert - Titanic (10294)", "2631240", "https://gzhls.at/pix/47/30/47308e6f5dd97a93-m.webp", 529.99m, 0m, "Alza", 33, rnd, priority: 2);
+        DemoProduct(birthday, "Amazon Kindle Paperwhite 2024", "3334089", "https://gzhls.at/pix/a7/b2/a7b2e2718da2e4c1-m.webp", 159.99m, 0m, "Amazon", 18, rnd, priority: 1);
+        birthday.Entries.Add(new WishEntry
+        {
+            Kind = EntryKind.Product, Name = "Hario V60 Coffee Drip Kit", ProductUrl = "https://www.example-coffee-shop.de/hario-v60-kit",
+            Price = new PriceSnapshot { Price = 34.90m, Shipping = 4.90m, Shop = "example-coffee-shop.de", ShopUrl = "https://www.example-coffee-shop.de/hario-v60-kit", Updated = DateTime.Now.AddMinutes(-12) },
+            Note = "The white ceramic one", Priority = 1,
+        });
+        book.Lists.Add(birthday);
+        settings.LastListId = tech.Id;
+
+        WishStorage.Save(Path.Combine(Storage.DataDir, "wishlists.json"), book);
         Storage.SaveData(data);
         Storage.SaveSettings(settings);
+    }
+
+    private static void DemoProduct(Wishlist list, string name, string id, string img, decimal price, decimal shipping, string shop, int offers, Random rnd, int priority = 0)
+    {
+        var e = new WishEntry
+        {
+            Kind = EntryKind.Product, Name = name, GeizhalsId = id, ProductUrl = $"https://geizhals.de/x-a{id}.html", ImageUrl = img, Priority = priority,
+            Price = new PriceSnapshot { Price = price, Shipping = shipping, Shop = shop, ShopUrl = $"https://geizhals.de/x-a{id}.html#offerlist", OfferCount = offers, Updated = DateTime.Now.AddMinutes(-12) },
+            LastChecked = DateTime.Now.AddMinutes(-12), GeizhalsHistoryFetched = DateTime.Now.AddHours(-2), Added = DateTime.Now.AddDays(-40),
+        };
+        decimal p = price * 1.08m;
+        for (int d = 90; d > 0; d -= 5)
+        {
+            if (rnd.NextDouble() < 0.5) p = Math.Round(Math.Clamp(p + price * (decimal)(rnd.NextDouble() - 0.55) * 0.05m, price * 0.97m, price * 1.12m), 2);
+            e.History.Add(new PricePoint { Time = DateTime.Now.AddDays(-d), A = p });
+        }
+        // An earlier sale below today's price, so not everything is an all-time low
+        e.History[e.History.Count / 2].A = Math.Round(price * 0.95m, 2);
+        e.History.Add(new PricePoint { Time = DateTime.Now.AddMinutes(-12), A = price });
+        list.Entries.Add(e);
     }
 }

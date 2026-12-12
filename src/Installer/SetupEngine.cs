@@ -10,7 +10,7 @@ namespace PriceTrackerSetup;
 public static class SetupEngine
 {
     public const string AppName = "Price Tracker";
-    public const string Version = "1.0.0";
+    public const string Version = "2.0.2";
     public const string Publisher = "HenningDev";
     private const string ExeName = "PriceTracker.exe";
     private const string UninstallerName = "Uninstall Price Tracker.exe";

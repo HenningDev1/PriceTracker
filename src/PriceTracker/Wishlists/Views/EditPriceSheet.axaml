@@ -1,0 +1,59 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PriceTracker.Wishlists.ViewModels"
+             x:Class="PriceTracker.Wishlists.Views.EditPriceSheet"
+             x:DataType="vm:EditPriceViewModel">
+  <Border Classes="sheet" Width="460">
+    <StackPanel Spacing="16">
+      <StackPanel Spacing="4">
+        <TextBlock Text="Price &amp; shipping" Classes="title" FontSize="19" />
+        <TextBlock Text="{Binding Name}" Classes="body secondary" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
+      </StackPanel>
+
+      <Border Background="{DynamicResource AccentSoftBrush}" CornerRadius="10" Padding="12,9">
+        <TextBlock Text="{Binding LiveText}" Classes="caption" TextWrapping="Wrap" />
+      </Border>
+
+      <StackPanel Spacing="6">
+        <TextBlock Text="Price" FontWeight="SemiBold" />
+        <TextBox Name="PriceBox" Text="{Binding PriceInput}" Watermark="{Binding PricePlaceholder}" Padding="12,9" FontSize="14" />
+        <TextBlock Text="Leave empty to keep using the live price." Classes="caption tertiary" />
+      </StackPanel>
+
+      <StackPanel Spacing="6">
+        <TextBlock Text="Shipping" FontWeight="SemiBold" />
+        <TextBox Text="{Binding ShippingInput}" Watermark="{Binding ShippingPlaceholder}" Padding="12,9" FontSize="14" />
+        <TextBlock Text="Type 0 for free shipping. Leave empty for the live shipping cost." Classes="caption tertiary" />
+      </StackPanel>
+
+      <StackPanel Spacing="6" IsEnabled="{Binding ExtraEnabled}">
+        <TextBlock Text="Add VAT or fees to the live price" FontWeight="SemiBold" />
+        <Grid ColumnDefinitions="110,Auto,*">
+          <TextBox Text="{Binding ExtraInput}" Watermark="0" Padding="12,9" FontSize="14" />
+          <TextBlock Grid.Column="1" Text="%" VerticalAlignment="Center" Margin="8,0,12,0" FontSize="14" />
+          <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+            <Button Theme="{StaticResource ChipButton}" Content="19 %" Command="{Binding SetExtraCommand}" CommandParameter="19" ToolTip.Tip="German VAT" />
+            <Button Theme="{StaticResource ChipButton}" Content="20 %" Command="{Binding SetExtraCommand}" CommandParameter="20" ToolTip.Tip="Austrian VAT" />
+            <Button Theme="{StaticResource ChipButton}" Content="None" Command="{Binding SetExtraCommand}" CommandParameter="" />
+          </StackPanel>
+        </Grid>
+        <TextBlock Text="For shops that list prices without VAT. It's added on every refresh." Classes="caption tertiary" TextWrapping="Wrap" />
+      </StackPanel>
+
+      <Border BorderBrush="{DynamicResource SeparatorBrush}" BorderThickness="0,1,0,0" Padding="0,12,0,0">
+        <Panel>
+          <TextBlock Text="{Binding Preview}" FontWeight="SemiBold" FontSize="15" IsVisible="{Binding Problem, Converter={x:Static ObjectConverters.IsNull}}" />
+          <TextBlock Text="{Binding Problem}" Classes="caption" Foreground="{DynamicResource DangerBrush}" TextWrapping="Wrap"
+                     IsVisible="{Binding Problem, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        </Panel>
+      </Border>
+
+      <Grid ColumnDefinitions="Auto,*,Auto,12,Auto">
+        <Button Theme="{StaticResource SecondaryButton}" Content="Use live price" Command="{Binding ResetCommand}" Padding="14,10"
+                IsVisible="{Binding HasAdjustments}" ToolTip.Tip="Remove your changes" />
+        <Button Grid.Column="2" Theme="{StaticResource SecondaryButton}" Content="Cancel" Command="{Binding CancelCommand}" Padding="18,10" />
+        <Button Grid.Column="4" Theme="{StaticResource PrimaryButton}" Content="Save" Command="{Binding SaveCommand}" Padding="22,10" IsDefault="True" />
+      </Grid>
+    </StackPanel>
+  </Border>
+</UserControl>

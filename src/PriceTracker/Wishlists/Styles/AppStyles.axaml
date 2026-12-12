@@ -1,0 +1,442 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!-- Typography -->
+  <Style Selector="Window">
+    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+  </Style>
+  <Style Selector="TextBlock.largeTitle">
+    <Setter Property="FontSize" Value="30" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="LetterSpacing" Value="-0.5" />
+  </Style>
+  <Style Selector="TextBlock.title">
+    <Setter Property="FontSize" Value="22" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="LetterSpacing" Value="-0.3" />
+  </Style>
+  <Style Selector="TextBlock.headline">
+    <Setter Property="FontSize" Value="15" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="TextBlock.body">
+    <Setter Property="FontSize" Value="14" />
+  </Style>
+  <Style Selector="TextBlock.secondary">
+    <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+  </Style>
+  <Style Selector="TextBlock.tertiary">
+    <Setter Property="Foreground" Value="{DynamicResource TextTertiaryBrush}" />
+  </Style>
+  <Style Selector="TextBlock.caption">
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+  </Style>
+  <Style Selector="TextBlock.section">
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+    <Setter Property="LetterSpacing" Value="0.3" />
+  </Style>
+  <Style Selector="TextBlock.stat">
+    <Setter Property="FontSize" Value="28" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="LetterSpacing" Value="-0.5" />
+  </Style>
+  <Style Selector="TextBlock.mono">
+    <Setter Property="FontFeatures" Value="+tnum" />
+  </Style>
+
+  <!-- Surfaces -->
+  <Style Selector="Border.card">
+    <Setter Property="Background" Value="{DynamicResource BgCardBrush}" />
+    <Setter Property="CornerRadius" Value="16" />
+    <Setter Property="Padding" Value="18" />
+    <Setter Property="BoxShadow" Value="0 1 2 0 #12000000, 0 6 18 0 #0E000000" />
+  </Style>
+  <Style Selector="Border.group">
+    <Setter Property="Background" Value="{DynamicResource BgCardBrush}" />
+    <Setter Property="CornerRadius" Value="12" />
+    <Setter Property="BoxShadow" Value="0 1 2 0 #10000000" />
+  </Style>
+  <Style Selector="Border.pill">
+    <Setter Property="Background" Value="{DynamicResource BgControlBrush}" />
+    <Setter Property="CornerRadius" Value="999" />
+    <Setter Property="Padding" Value="10,4" />
+  </Style>
+  <Style Selector="Border.accentPill">
+    <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+    <Setter Property="CornerRadius" Value="999" />
+    <Setter Property="Padding" Value="9,3" />
+  </Style>
+  <Style Selector="Border.accentPill TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="Border.separator">
+    <Setter Property="Height" Value="1" />
+    <Setter Property="Background" Value="{DynamicResource SeparatorBrush}" />
+  </Style>
+  <Style Selector="Border.segments">
+    <Setter Property="Background" Value="{DynamicResource BgControlBrush}" />
+    <Setter Property="CornerRadius" Value="9" />
+    <Setter Property="Padding" Value="2" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+  </Style>
+
+  <!-- Icons -->
+  <Style Selector="Path.icon">
+    <Setter Property="Stroke" Value="{DynamicResource AccentBrush}" />
+    <Setter Property="StrokeThickness" Value="1.8" />
+    <Setter Property="StrokeLineCap" Value="Round" />
+    <Setter Property="StrokeJoin" Value="Round" />
+    <Setter Property="Stretch" Value="Uniform" />
+    <Setter Property="Width" Value="17" />
+    <Setter Property="Height" Value="17" />
+  </Style>
+
+  <Style Selector="Path.icon.gold"><Setter Property="Stroke" Value="{DynamicResource GoldBrush}" /></Style>
+  <Style Selector="Path.icon.success"><Setter Property="Stroke" Value="{DynamicResource SuccessBrush}" /></Style>
+  <Style Selector="Path.icon.danger"><Setter Property="Stroke" Value="{DynamicResource DangerBrush}" /></Style>
+  <Style Selector="Path.icon.primary"><Setter Property="Stroke" Value="{DynamicResource TextPrimaryBrush}" /></Style>
+  <Style Selector="Path.icon.muted"><Setter Property="Stroke" Value="{DynamicResource TextSecondaryBrush}" /></Style>
+  <Style Selector="Path.icon.white"><Setter Property="Stroke" Value="White" /></Style>
+
+  <!-- Inputs -->
+  <Style Selector="TextBox">
+    <Setter Property="CornerRadius" Value="10" />
+  </Style>
+  <Style Selector="TextBox.answer">
+    <Setter Property="FontSize" Value="20" />
+    <Setter Property="Padding" Value="16,12" />
+    <Setter Property="CornerRadius" Value="14" />
+    <Setter Property="MinHeight" Value="52" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="ComboBox, NumericUpDown">
+    <Setter Property="CornerRadius" Value="8" />
+  </Style>
+
+  <Style Selector="ProgressBar.slim">
+    <Setter Property="Height" Value="5" />
+    <Setter Property="MinHeight" Value="5" />
+    <Setter Property="MinWidth" Value="20" />
+    <Setter Property="CornerRadius" Value="3" />
+    <Setter Property="Background" Value="{DynamicResource BgControlBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+  </Style>
+  <Style Selector="ProgressBar.slim /template/ Border#ProgressBarTrack, ProgressBar.slim /template/ Border#PART_Indicator">
+    <Setter Property="CornerRadius" Value="3" />
+  </Style>
+
+  <!-- ScrollViewer: slimmer scrollbars -->
+  <Style Selector="ScrollBar">
+    <Setter Property="AllowAutoHide" Value="True" />
+  </Style>
+  <!-- ===================== Wishlist page -->
+  <Style Selector="Border.cover">
+    <Setter Property="CornerRadius" Value="24" />
+    <Setter Property="ClipToBounds" Value="True" />
+    <Setter Property="MinHeight" Value="168" />
+    <Setter Property="BoxShadow" Value="0 10 30 0 #24000000" />
+  </Style>
+  <Style Selector="Border.coverIcon">
+    <Setter Property="Width" Value="76" />
+    <Setter Property="Height" Value="76" />
+    <Setter Property="CornerRadius" Value="22" />
+    <Setter Property="Background" Value="#33FFFFFF" />
+    <Setter Property="BorderBrush" Value="#40FFFFFF" />
+    <Setter Property="BorderThickness" Value="1" />
+  </Style>
+  <Style Selector="TextBlock.coverTitle">
+    <Setter Property="FontSize" Value="34" />
+    <Setter Property="Foreground" Value="White" />
+    <Setter Property="LetterSpacing" Value="-0.5" />
+  </Style>
+  <Style Selector="Border.coverPill">
+    <Setter Property="Background" Value="#33FFFFFF" />
+    <Setter Property="CornerRadius" Value="99" />
+    <Setter Property="Padding" Value="11,4" />
+  </Style>
+  <Style Selector="Border.coverPill TextBlock">
+    <Setter Property="Foreground" Value="White" />
+    <Setter Property="FontSize" Value="12.5" />
+  </Style>
+
+  <Style Selector="Border.searchField">
+    <Setter Property="Background" Value="{DynamicResource BgCardBrush}" />
+    <Setter Property="CornerRadius" Value="14" />
+    <Setter Property="Height" Value="46" />
+    <Setter Property="BoxShadow" Value="0 1 2 0 #12000000" />
+    <Setter Property="BorderThickness" Value="1.5" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+  </Style>
+  <Style Selector="Border.searchField:focus-within">
+    <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+  </Style>
+  <Style Selector="TextBox.search">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="FontSize" Value="14.5" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Padding" Value="10,0" />
+    <Setter Property="MinHeight" Value="42" />
+  </Style>
+  <Style Selector="TextBox.search:pointerover /template/ Border#PART_BorderElement, TextBox.search:focus /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
+  <Style Selector="Border.targetChip">
+    <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+    <Setter Property="CornerRadius" Value="99" />
+    <Setter Property="Padding" Value="10,4,5,4" />
+  </Style>
+  <Style Selector="Border.targetChip TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+
+  <Style Selector="Border.popup">
+    <Setter Property="Background" Value="{DynamicResource BgPopupBrush}" />
+    <Setter Property="CornerRadius" Value="16" />
+    <Setter Property="Padding" Value="0,6,0,0" />
+    <Setter Property="BorderBrush" Value="{DynamicResource SeparatorBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="BoxShadow" Value="0 12 36 0 #33000000" />
+    <Setter Property="Margin" Value="0,0,0,24" />
+  </Style>
+
+  <Style Selector="Border.itemCard">
+    <Setter Property="Background" Value="{DynamicResource BgCardBrush}" />
+    <Setter Property="CornerRadius" Value="16" />
+    <Setter Property="Padding" Value="16,12" />
+    <Setter Property="ClipToBounds" Value="True" />
+    <Setter Property="BoxShadow" Value="0 1 2 0 #10000000, 0 4 14 0 #0A000000" />
+  </Style>
+  <Style Selector="Border.childRow">
+    <Setter Property="Padding" Value="0,10,0,10" />
+    <Setter Property="BorderBrush" Value="{DynamicResource SeparatorBrush}" />
+    <Setter Property="BorderThickness" Value="0,0,0,1" />
+  </Style>
+
+  <Style Selector="Border.thumb">
+    <Setter Property="Width" Value="64" />
+    <Setter Property="Height" Value="64" />
+    <Setter Property="CornerRadius" Value="14" />
+    <Setter Property="Background" Value="{DynamicResource BgImageBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource SeparatorBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="ClipToBounds" Value="True" />
+  </Style>
+  <Style Selector="ContentControl.child Border.thumb">
+    <Setter Property="Width" Value="48" />
+    <Setter Property="Height" Value="48" />
+    <Setter Property="CornerRadius" Value="11" />
+  </Style>
+  <Style Selector="Border.thumb.small">
+    <Setter Property="Width" Value="44" />
+    <Setter Property="Height" Value="44" />
+    <Setter Property="CornerRadius" Value="10" />
+  </Style>
+  <Style Selector="Border.thumb.back1">
+    <Setter Property="RenderTransform" Value="rotate(6deg) translate(3px, -2px)" />
+    <Setter Property="Opacity" Value="0.7" />
+  </Style>
+  <Style Selector="Border.thumb.back2">
+    <Setter Property="RenderTransform" Value="rotate(-7deg) translate(-3px, -1px)" />
+    <Setter Property="Opacity" Value="0.45" />
+  </Style>
+  <Style Selector="Border.gridThumb">
+    <Setter Property="Height" Value="150" />
+    <Setter Property="CornerRadius" Value="12" />
+    <Setter Property="Background" Value="{DynamicResource BgImageBrush}" />
+    <Setter Property="ClipToBounds" Value="True" />
+  </Style>
+
+  <Style Selector="Border.countBadge">
+    <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+    <Setter Property="CornerRadius" Value="99" />
+    <Setter Property="Padding" Value="8,2" />
+  </Style>
+  <Style Selector="Border.countBadge TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <!-- Price Tracker deal badge ("-18%", "All-time low", "Used bargain") -->
+  <Style Selector="Border.dealBadge">
+    <Setter Property="Background" Value="{DynamicResource DealSoftBrush}" />
+    <Setter Property="CornerRadius" Value="99" />
+    <Setter Property="Padding" Value="7,1" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Border.dealBadge TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource DealBrush}" />
+    <Setter Property="FontSize" Value="11.5" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="TextBlock.used">
+    <Setter Property="Foreground" Value="{DynamicResource KeyBrush}" />
+  </Style>
+  <Style Selector="Border.dropBadge">
+    <Setter Property="Background" Value="{DynamicResource SuccessSoftBrush}" />
+    <Setter Property="CornerRadius" Value="99" />
+    <Setter Property="Padding" Value="7,1" />
+  </Style>
+  <Style Selector="Border.dropBadge TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}" />
+    <Setter Property="FontSize" Value="10.5" />
+    <Setter Property="FontWeight" Value="Bold" />
+  </Style>
+
+  <Style Selector="TextBlock.price">
+    <Setter Property="FontSize" Value="19" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="LetterSpacing" Value="-0.3" />
+    <Setter Property="FontFeatures" Value="+tnum" />
+  </Style>
+  <Style Selector="TextBlock.shipping.free">
+    <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="TextBlock.hearts">
+    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="LetterSpacing" Value="1" />
+  </Style>
+  <Style Selector="TextBlock.note">
+    <Setter Property="FontSize" Value="12.5" />
+    <Setter Property="FontStyle" Value="Italic" />
+    <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+    <Setter Property="Margin" Value="0,2,0,0" />
+  </Style>
+
+  <Style Selector="Path.icon.tiny">
+    <Setter Property="Width" Value="12" />
+    <Setter Property="Height" Value="12" />
+    <Setter Property="StrokeThickness" Value="1.8" />
+    <Setter Property="Stroke" Value="{DynamicResource TextSecondaryBrush}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <!-- Pencil next to prices the user edited -->
+  <Style Selector="Path.icon.tiny.edited">
+    <Setter Property="Stroke" Value="{DynamicResource TextTertiaryBrush}" />
+    <Setter Property="Cursor" Value="Help" />
+  </Style>
+  <Style Selector="Path.icon.tiny.free">
+    <Setter Property="Stroke" Value="{DynamicResource SuccessBrush}" />
+  </Style>
+  <Style Selector="Path.chevron">
+    <Setter Property="Width" Value="14" />
+    <Setter Property="Height" Value="14" />
+    <Setter Property="StrokeThickness" Value="2.2" />
+  </Style>
+  <Style Selector="Path.spin">
+    <Setter Property="RenderTransform">
+      <RotateTransform />
+    </Setter>
+  </Style>
+  <Style Selector="Path.spin.spinning">
+    <Style.Animations>
+      <Animation Duration="0:0:0.9" IterationCount="Infinite">
+        <KeyFrame Cue="0%"><Setter Property="RotateTransform.Angle" Value="0" /></KeyFrame>
+        <KeyFrame Cue="100%"><Setter Property="RotateTransform.Angle" Value="360" /></KeyFrame>
+      </Animation>
+    </Style.Animations>
+  </Style>
+
+  <Style Selector="Border.toast">
+    <Setter Property="Background" Value="{DynamicResource ToastBrush}" />
+    <Setter Property="CornerRadius" Value="99" />
+    <Setter Property="Padding" Value="18,10" />
+    <Setter Property="BoxShadow" Value="0 8 24 0 #33000000" />
+  </Style>
+
+  <!-- Sheets -->
+  <Style Selector="Border.sheet">
+    <Setter Property="Background" Value="{DynamicResource BgWindowBrush}" />
+    <Setter Property="CornerRadius" Value="22" />
+    <Setter Property="Padding" Value="26" />
+    <Setter Property="BoxShadow" Value="0 20 60 0 #40000000" />
+  </Style>
+
+  <!-- Menus: rounder -->
+  <Style Selector="MenuFlyoutPresenter, ContextMenu">
+    <Setter Property="CornerRadius" Value="12" />
+    <Setter Property="Padding" Value="5" />
+  </Style>
+  <Style Selector="MenuItem">
+    <Setter Property="CornerRadius" Value="7" />
+  </Style>
+
+  <Style Selector="Button.danger">
+    <Setter Property="Background" Value="{DynamicResource DangerBrush}" />
+  </Style>
+  <Style Selector="Button.danger:pointerover">
+    <Setter Property="Background" Value="{DynamicResource DangerBrush}" />
+    <Setter Property="Opacity" Value="0.9" />
+  </Style>
+
+  <Style Selector="Button:pointerover TextBlock.linkText">
+    <Setter Property="TextDecorations" Value="Underline" />
+  </Style>
+
+  <!-- ===================== Ranking -->
+  <Style Selector="Border.rankHandle">
+    <Setter Property="Width" Value="32" />
+    <Setter Property="Height" Value="32" />
+    <Setter Property="CornerRadius" Value="16" />
+    <Setter Property="Background" Value="{DynamicResource BgControlBrush}" />
+    <Setter Property="Cursor" Value="SizeNorthSouth" />
+    <Setter Property="BoxShadow" Value="0 1 2 0 #18000000" />
+  </Style>
+  <Style Selector="Border.rankHandle TextBlock">
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="FontFeatures" Value="+tnum" />
+    <Setter Property="HorizontalAlignment" Value="Center" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+  </Style>
+  <Style Selector="Border.rankHandle:pointerover">
+    <Setter Property="Background" Value="{DynamicResource BgControlHoverBrush}" />
+  </Style>
+  <Style Selector="Border.rankHandle.gold">
+    <Setter Property="Background">
+      <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+        <GradientStop Color="#FFE27A" Offset="0" /><GradientStop Color="#F2B01E" Offset="1" />
+      </LinearGradientBrush>
+    </Setter>
+  </Style>
+  <Style Selector="Border.rankHandle.silver">
+    <Setter Property="Background">
+      <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+        <GradientStop Color="#F2F3F5" Offset="0" /><GradientStop Color="#B8BCC4" Offset="1" />
+      </LinearGradientBrush>
+    </Setter>
+  </Style>
+  <Style Selector="Border.rankHandle.bronze">
+    <Setter Property="Background">
+      <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+        <GradientStop Color="#F5C49A" Offset="0" /><GradientStop Color="#C8814A" Offset="1" />
+      </LinearGradientBrush>
+    </Setter>
+  </Style>
+  <Style Selector="Border.rankHandle.gold TextBlock, Border.rankHandle.silver TextBlock, Border.rankHandle.bronze TextBlock">
+    <Setter Property="Foreground" Value="#2A1F05" />
+  </Style>
+  <Style Selector="Border.itemCard.dragging">
+    <Setter Property="BoxShadow" Value="0 12 32 0 #33000000" />
+    <Setter Property="RenderTransform" Value="scale(1.015)" />
+    <Setter Property="ZIndex" Value="10" />
+  </Style>
+  <Style Selector="Button.active">
+    <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+  </Style>
+  <Style Selector="Button.active Path.icon">
+    <Setter Property="Stroke" Value="{DynamicResource AccentBrush}" />
+  </Style>
+</Styles>

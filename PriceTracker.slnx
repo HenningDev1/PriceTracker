@@ -3,4 +3,7 @@
     <Project Path="src/Installer/Installer.csproj" />
     <Project Path="src/PriceTracker/PriceTracker.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/PriceTracker.Tests/PriceTracker.Tests.csproj" />
+  </Folder>
 </Solution>

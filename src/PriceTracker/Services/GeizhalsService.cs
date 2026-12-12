@@ -132,6 +132,19 @@ public static class GeizhalsService
         })()
         """;
 
+    /// Geizhals' long-term daily best-price history of one product (read through the built-in browser).
+    /// Null when the browser isn't available or the page didn't answer.
+    public static async Task<List<PricePoint>?> GetHistoryAsync(string productUrl, CancellationToken ct = default)
+    {
+        if (!BrowserFetcher.IsAvailable) return null;
+        var (_, hist) = await BrowserFetcher.Instance.RunWithFollowUpAsync(productUrl, "'ok'", HistoryExpression, ct);
+        return hist == null ? null : ParseHistory(hist);
+    }
+
+    /// The page's whole HTML as the browser sees it – used when Geizhals refuses a plain HTTP request.
+    public static Task<string?> GetHtmlAsync(string url, CancellationToken ct = default) =>
+        BrowserFetcher.Instance.RunAsync(url, "document.documentElement.outerHTML", ct);
+
     public static async Task<GhProduct?> GetProductAsync(string url, CancellationToken ct = default) =>
         (await GetProductWithHistoryAsync(url, includeHistory: false, ct)).Product;
 

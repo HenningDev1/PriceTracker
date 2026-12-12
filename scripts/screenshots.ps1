@@ -1,4 +1,4 @@
-# Regenerates docs\screenshots\*.png using sample data in a temporary folder (your real data is never touched).
+﻿# Regenerates docs\screenshots\*.png using sample data in a temporary folder (your real data is never touched).
 # Usage: powershell -ExecutionPolicy Bypass -File scripts\screenshots.ps1 [-Only games]
 param([string]$Only = '')
 $ErrorActionPreference = 'Stop'
@@ -10,7 +10,7 @@ $exe = Join-Path $root 'src\PriceTracker\bin\Release\net10.0-windows\PriceTracke
 $out = Join-Path $root 'docs\screenshots'
 New-Item -ItemType Directory -Force $out | Out-Null
 
-function Capture([string]$name, [string]$page, [hashtable]$settings) {
+function Capture([string]$name, [string]$page, [hashtable]$settings, [string]$details = '') {
     if ($Only -and $name -notlike "*$Only*") { return }
     $dir = Join-Path $env:TEMP "pricetracker-shot-$name"
     if (Test-Path $dir) { Remove-Item $dir -Recurse -Force }
@@ -23,15 +23,19 @@ function Capture([string]$name, [string]$page, [hashtable]$settings) {
     $env:PRICETRACKER_DEMO = '1'
     $env:PRICETRACKER_PAGE = $page
     $env:PRICETRACKER_SCREENSHOT = Join-Path $out "$name.png"
+    if ($details) { $env:PRICETRACKER_DETAILS = $details }
     $p = Start-Process $exe -PassThru
     if (-not $p.WaitForExit(40000)) { $p.Kill(); throw "Screenshot '$name' timed out" }
     Remove-Item Env:PRICETRACKER_DATA_DIR, Env:PRICETRACKER_DEMO, Env:PRICETRACKER_PAGE, Env:PRICETRACKER_SCREENSHOT
+    if ($details) { Remove-Item Env:PRICETRACKER_DETAILS }
     Remove-Item $dir -Recurse -Force
     Write-Host "Saved docs\screenshots\$name.png"
 }
 
 Capture 'games'          'Games'    @{ ThemeMode = 'Light'; Accent = 'Green' }
 Capture 'wishlist'       'Items'    @{ ThemeMode = 'Light'; Accent = 'Blue' }
+Capture 'wishlist-details' 'Items'  @{ ThemeMode = 'Light'; Accent = 'Blue'; WinW = 1480 } 'RTX 4070'
+Capture 'wishlist-dark'  'Items'    @{ ThemeMode = 'Dark'; Accent = 'Green'; Tint = 'Ocean' }
 Capture 'deals'          'Deals'    @{ ThemeMode = 'Light'; Accent = 'Green' }
 Capture 'games-dark'     'Games'    @{ ThemeMode = 'Dark'; Accent = 'Purple' }
 Capture 'deals-dark'     'Deals'    @{ ThemeMode = 'Dark'; Accent = 'Orange' }

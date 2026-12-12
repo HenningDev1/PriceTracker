@@ -1,0 +1,89 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PriceTracker.Wishlists.ViewModels"
+             xmlns:c="using:PriceTracker.Wishlists.Controls"
+             x:Class="PriceTracker.Wishlists.Views.ShareCard"
+             x:DataType="vm:WishlistViewModel"
+             Width="880" Background="{DynamicResource BgWindowBrush}">
+  <UserControl.Resources>
+    <DataTemplate x:Key="Row" DataType="vm:EntryViewModel">
+      <Grid ColumnDefinitions="Auto,Auto,*,Auto">
+        <Border Classes="rankHandle" IsVisible="{Binding ShowRank}" Margin="0,0,14,0" VerticalAlignment="Center"
+                Classes.gold="{Binding IsGold}" Classes.silver="{Binding IsSilver}" Classes.bronze="{Binding IsBronze}">
+          <TextBlock Text="{Binding RankText}" />
+        </Border>
+        <Border Grid.Column="1" Classes="thumb" IsVisible="{Binding Owner.ShowImages}" Margin="0,0,14,0">
+          <Image Source="{Binding PreviewImage}" Stretch="Uniform" Margin="5" />
+        </Border>
+        <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="2">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="14.5" TextWrapping="Wrap" MaxWidth="520" />
+            <Border Classes="countBadge" IsVisible="{Binding IsFolder}" VerticalAlignment="Center"><TextBlock Text="{Binding FolderCountText}" /></Border>
+            <TextBlock Text="{Binding PriorityText}" Classes="hearts" VerticalAlignment="Center" />
+          </StackPanel>
+          <TextBlock Text="{Binding ShopText}" Classes="caption" TextTrimming="CharacterEllipsis" />
+          <TextBlock Text="{Binding Note}" Classes="note" TextWrapping="Wrap" IsVisible="{Binding HasNote}" />
+        </StackPanel>
+        <StackPanel Grid.Column="3" VerticalAlignment="Center" Margin="16,0,0,0">
+          <TextBlock Text="from" Classes="caption" HorizontalAlignment="Right" IsVisible="{Binding IsFolder}" />
+          <TextBlock Text="{Binding TotalText}" Classes="price" HorizontalAlignment="Right" IsVisible="{Binding Owner.ShowShipping}" />
+          <TextBlock Text="{Binding PriceText}" Classes="price" HorizontalAlignment="Right" IsVisible="{Binding !Owner.ShowShipping}" />
+          <TextBlock Text="{Binding BreakdownText}" Classes="caption shipping" Classes.free="{Binding IsFreeShipping}"
+                     HorizontalAlignment="Right" IsVisible="{Binding Owner.ShowShipping}" />
+        </StackPanel>
+      </Grid>
+    </DataTemplate>
+  </UserControl.Resources>
+
+  <Panel>
+    <c:PatternLayer Pattern="{Binding Pattern}" Ink="{DynamicResource PatternInk}" Spacing="26" Opacity="0.6" />
+    <StackPanel Margin="36" Spacing="14">
+      <Border Classes="cover" Background="{Binding Cover.Brush}" MinHeight="150">
+        <Panel>
+          <c:PatternLayer Pattern="{Binding Pattern}" Ink="#38FFFFFF" />
+          <Grid ColumnDefinitions="Auto,*" Margin="28,24">
+            <Border Classes="coverIcon" VerticalAlignment="Center">
+              <Path Classes="icon white" Data="{Binding Icon.Geometry}" Width="36" Height="36" StrokeThickness="2" />
+            </Border>
+            <StackPanel Grid.Column="1" Margin="22,0,0,0" VerticalAlignment="Center" Spacing="2">
+              <TextBlock Text="{Binding Name}" Classes="coverTitle" FontFamily="{Binding TitleFont}" FontWeight="{Binding TitleWeight}" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding Description}" IsVisible="{Binding HasDescription}" Foreground="#F2FFFFFF" FontSize="14" TextWrapping="Wrap" />
+              <Border Classes="coverPill" HorizontalAlignment="Left" Margin="0,10,0,0">
+                <TextBlock Text="{Binding Summary}" FontWeight="SemiBold" />
+              </Border>
+            </StackPanel>
+          </Grid>
+        </Panel>
+      </Border>
+
+      <ItemsControl ItemsSource="{Binding Entries}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate DataType="vm:EntryViewModel">
+            <Border Classes="itemCard" Margin="0,0,0,10">
+              <Panel>
+                <Border Background="{Binding Owner.CardBrush}" CornerRadius="16" Margin="-16,-12" />
+                <StackPanel>
+                  <ContentControl Content="{Binding}" ContentTemplate="{StaticResource Row}" />
+                  <ItemsControl ItemsSource="{Binding Children}" IsVisible="{Binding IsFolder}" Margin="26,8,0,0">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate DataType="vm:EntryViewModel">
+                        <Border Classes="childRow">
+                          <ContentControl Content="{Binding}" ContentTemplate="{StaticResource Row}" Classes="child" />
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </Panel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="8" Margin="0,4,0,0">
+        <Image Source="avares://PriceTracker/Assets/app-256.png" Width="18" Height="18" />
+        <TextBlock Name="Footer" Classes="caption" VerticalAlignment="Center" />
+      </StackPanel>
+    </StackPanel>
+  </Panel>
+</UserControl>

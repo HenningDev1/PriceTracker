@@ -1,6 +1,9 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Avalonia.Media;
 using PriceTracker.Services;
+using PriceTracker.Wishlists.Services;
+using PriceTracker.Wishlists.ViewModels;
 
 namespace PriceTracker.ViewModels;
 
@@ -10,6 +13,7 @@ public sealed partial class SettingsPageViewModel : PageViewModel
     private bool _loading;
 
     public AccentOption[] Accents => ThemeService.Accents;
+    public TintOption[] Tints => ThemeService.Tints;
     public string[] Modes => ThemeService.Modes;
     public List<string> Fonts { get; } = ThemeService.AvailableFonts();
     public string[] Countries { get; } = { "DE", "AT", "FR", "NL", "BE", "ES", "IT", "FI", "IE", "PT", "LU" };
@@ -20,10 +24,23 @@ public sealed partial class SettingsPageViewModel : PageViewModel
     [ObservableProperty] private AccentOption _accent = ThemeService.Accents[0];
     [ObservableProperty] private string _fontFamily = "Inter";
     [ObservableProperty] private double _fontScale = 1.0;
+    [ObservableProperty] private TintOption _tint = ThemeService.Tints[0];
+    [ObservableProperty] private double _uiScale = 1.0;
+    [ObservableProperty] private bool _translucentSidebar;
+    [ObservableProperty] private string _customAccent = "#10B981";
+    [ObservableProperty] private bool _isCustomAccent;
+
+    // Wishlists
+    [ObservableProperty] private bool _shopsDe = true;
+    [ObservableProperty] private bool _shopsAt;
+    [ObservableProperty] private bool _shopsEu;
+    [ObservableProperty] private bool _cheapestIncludesShipping = true;
+    [ObservableProperty] private bool _refreshOnStartup = true;
 
     [ObservableProperty] private string _steamProfile = "";
     [ObservableProperty] private string _country = "DE";
     [ObservableProperty] private bool _trackKeys = true;
+    [ObservableProperty] private bool _skipSteamGifts = true;
     [ObservableProperty] private string _itadApiKey = "";
     [ObservableProperty] private string _ggDealsApiKey = "";
     [ObservableProperty] private string _geizhalsDomain = "geizhals.de";
@@ -47,9 +64,20 @@ public sealed partial class SettingsPageViewModel : PageViewModel
         Accent = ThemeService.Accents.FirstOrDefault(a => a.Name == s.Accent) ?? ThemeService.Accents[0];
         FontFamily = Fonts.Contains(s.FontFamily) ? s.FontFamily : "Inter";
         FontScale = s.FontScale;
+        Tint = ThemeService.Tints.FirstOrDefault(t => t.Name == s.Tint) ?? ThemeService.Tints[0];
+        UiScale = s.UiScale;
+        TranslucentSidebar = s.TranslucentSidebar;
+        CustomAccent = s.CustomAccent;
+        IsCustomAccent = s.Accent == "Custom";
+        ShopsDe = s.ShopCountries.Contains("de");
+        ShopsAt = s.ShopCountries.Contains("at");
+        ShopsEu = s.ShopCountries.Contains("eu");
+        CheapestIncludesShipping = s.CheapestIncludesShipping;
+        RefreshOnStartup = s.RefreshOnStartup;
         SteamProfile = s.SteamProfile;
         Country = s.Country;
         TrackKeys = s.TrackKeys;
+        SkipSteamGifts = s.SkipSteamGifts;
         ItadApiKey = s.ItadApiKey;
         GgDealsApiKey = s.GgDealsApiKey;
         GeizhalsDomain = s.GeizhalsDomain;
@@ -66,12 +94,20 @@ public sealed partial class SettingsPageViewModel : PageViewModel
         if (_loading) return;
         var s = Tracker.Settings;
         s.ThemeMode = ThemeMode;
-        s.Accent = Accent.Name;
+        s.Accent = IsCustomAccent ? "Custom" : Accent.Name;
         s.FontFamily = FontFamily;
         s.FontScale = Math.Round(FontScale, 2);
+        s.Tint = Tint.Name;
+        s.UiScale = Math.Round(UiScale, 2);
+        s.TranslucentSidebar = TranslucentSidebar;
+        if (Color.TryParse(CustomAccent.StartsWith('#') ? CustomAccent : "#" + CustomAccent, out var custom)) s.CustomAccent = ThemeService.Hex(custom);
+        s.ShopCountries = new[] { ("de", ShopsDe), ("at", ShopsAt), ("eu", ShopsEu) }.Where(c => c.Item2).Select(c => c.Item1).ToList();
+        s.CheapestIncludesShipping = CheapestIncludesShipping;
+        s.RefreshOnStartup = RefreshOnStartup;
         s.SteamProfile = SteamProfile.Trim();
         s.Country = Country;
         s.TrackKeys = TrackKeys;
+        s.SkipSteamGifts = SkipSteamGifts;
         s.ItadApiKey = ItadApiKey.Trim();
         s.GgDealsApiKey = GgDealsApiKey.Trim();
         s.GeizhalsDomain = GeizhalsDomain;
@@ -81,14 +117,47 @@ public sealed partial class SettingsPageViewModel : PageViewModel
         s.KeyDealPercent = (int)Math.Round(KeyDealPercent);
         Storage.SaveSettings(s);
 
-        if (e.PropertyName is nameof(ThemeMode) or nameof(Accent) or nameof(FontFamily) or nameof(FontScale))
+        if (e.PropertyName is nameof(ThemeMode) or nameof(Accent) or nameof(FontFamily) or nameof(FontScale)
+            or nameof(Tint) or nameof(UiScale) or nameof(TranslucentSidebar) or nameof(CustomAccent) or nameof(IsCustomAccent))
             ThemeService.Apply(s);
+        if (e.PropertyName is nameof(GeizhalsDomain) or nameof(ShopsDe) or nameof(ShopsAt) or nameof(ShopsEu) or nameof(CheapestIncludesShipping))
+        {
+            // Search results and cheapest offers depend on these
+            SearchViewModel.ProductCache.Clear();
+            SearchViewModel.VariantCache.Clear();
+        }
+        if (e.PropertyName is nameof(CheapestIncludesShipping))
+            foreach (var l in App.Wishlists?.Lists ?? [])
+            {
+                foreach (var p in l.AllProducts) p.RaisePrice();
+                l.RaiseTotals();
+            }
         if (e.PropertyName is nameof(ItemDealPercent) or nameof(GameDealDiscount) or nameof(KeyDealPercent))
             App.Main?.ReloadPages();
     }
 
     [RelayCommand] private void SetMode(string mode) => ThemeMode = mode;
     [RelayCommand] private void SetAccent(AccentOption a) => Accent = a;
+
+    partial void OnAccentChanged(AccentOption value) { if (!_loading) IsCustomAccent = false; }
+    partial void OnCustomAccentChanged(string value)
+    {
+        if (!_loading && Color.TryParse(value.StartsWith('#') ? value : "#" + value, out _)) IsCustomAccent = true;
+        OnPropertyChanged(nameof(CustomAccentBrush));
+    }
+    public IBrush CustomAccentBrush => new SolidColorBrush(Color.TryParse(CustomAccent.StartsWith('#') ? CustomAccent : "#" + CustomAccent, out var c) ? c : Colors.Gray);
+    [RelayCommand] private void UseCustomAccent() => IsCustomAccent = true;
+    public string UiScaleText => $"{UiScale:P0}";
+    partial void OnUiScaleChanged(double value) => OnPropertyChanged(nameof(UiScaleText));
+
+    [RelayCommand] private Task RefreshWishlists() => App.Wishlists?.RefreshAllAsync() ?? Task.CompletedTask;
+
+    [RelayCommand]
+    private void ClearImageCache()
+    {
+        try { if (Directory.Exists(ImageCache.Folder)) Directory.Delete(ImageCache.Folder, true); } catch { /* in use */ }
+        App.Main?.SetStatus("Picture cache cleared");
+    }
     [RelayCommand] private void OpenDataFolder() => Links.Open(new Uri(Storage.DataDir).AbsoluteUri);
     [RelayCommand] private void OpenGgDeals() => Links.Open(GgDealsService.ApiPage);
     [RelayCommand] private void OpenItad() => Links.Open("https://isthereanydeal.com/apps/my/");
@@ -101,6 +170,10 @@ public sealed partial class SettingsPageViewModel : PageViewModel
         FontFamily = "Inter";
         FontScale = 1.0;
         Accent = ThemeService.Accents[0];
+        IsCustomAccent = false;
+        Tint = ThemeService.Tints[0];
+        UiScale = 1.0;
+        TranslucentSidebar = false;
         ThemeMode = "System";
     }
 }

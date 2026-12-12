@@ -1,0 +1,62 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PriceTracker.Wishlists.ViewModels"
+             x:Class="PriceTracker.Wishlists.Views.ExportSheet"
+             x:DataType="vm:ExportViewModel">
+  <Border Classes="sheet" Width="560">
+    <StackPanel Spacing="16">
+      <StackPanel Spacing="2">
+        <TextBlock Text="Export" Classes="title" />
+        <TextBlock Text="{Binding List.Name, StringFormat='Save “{0}” as a file to print, share or keep.'}" Classes="body secondary" TextWrapping="Wrap" />
+      </StackPanel>
+
+      <ItemsControl ItemsSource="{Binding Formats}">
+        <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate DataType="vm:Choice">
+            <Button Theme="{StaticResource FormatButton}" Classes.selected="{Binding IsSelected}" Command="{Binding PickCommand}" Margin="0,0,8,8">
+              <Grid ColumnDefinitions="Auto,*">
+                <Border Width="36" Height="36" CornerRadius="10" Background="{DynamicResource AccentSoftBrush}" VerticalAlignment="Top">
+                  <Path Classes="icon" Data="{Binding Format.Icon, Converter={x:Static vm:IconKeyConverter.Instance}}" Width="17" Height="17" />
+                </Border>
+                <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
+                  <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                  <TextBlock Text="{Binding Format.Description}" Classes="caption" TextWrapping="Wrap" />
+                </StackPanel>
+              </Grid>
+            </Button>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <Border Classes="group">
+        <StackPanel>
+          <Grid ColumnDefinitions="*,Auto" Margin="16,6" IsVisible="{Binding SupportsImages}">
+            <TextBlock Text="Include product pictures" Classes="body" VerticalAlignment="Center" />
+            <ToggleSwitch Grid.Column="1" IsChecked="{Binding IncludeImages}" OnContent="" OffContent="" MinWidth="0" />
+          </Grid>
+          <Border Classes="separator" Margin="16,0" IsVisible="{Binding SupportsImages}" />
+          <Grid ColumnDefinitions="*,Auto" Margin="16,6">
+            <TextBlock Text="Include links to shops and Geizhals" Classes="body" VerticalAlignment="Center" />
+            <ToggleSwitch Grid.Column="1" IsChecked="{Binding IncludeLinks}" OnContent="" OffContent="" MinWidth="0" />
+          </Grid>
+          <Border Classes="separator" Margin="16,0" />
+          <Grid ColumnDefinitions="*,Auto" Margin="16,6">
+            <TextBlock Text="Include notes" Classes="body" VerticalAlignment="Center" />
+            <ToggleSwitch Grid.Column="1" IsChecked="{Binding IncludeNotes}" OnContent="" OffContent="" MinWidth="0" />
+          </Grid>
+        </StackPanel>
+      </Border>
+
+      <Grid ColumnDefinitions="*,12,*">
+        <Button Theme="{StaticResource SecondaryButton}" Content="Cancel" Command="{Binding CancelCommand}" HorizontalAlignment="Stretch" Padding="14,10" />
+        <Button Grid.Column="2" Theme="{StaticResource PrimaryButton}" Command="{Binding ExportCommand}" HorizontalAlignment="Stretch" Padding="14,10" IsDefault="True">
+          <Panel>
+            <TextBlock Text="{Binding Selected.Name, StringFormat='Export as {0}…'}" IsVisible="{Binding !IsBusy}" />
+            <TextBlock Text="Exporting…" IsVisible="{Binding IsBusy}" />
+          </Panel>
+        </Button>
+      </Grid>
+    </StackPanel>
+  </Border>
+</UserControl>

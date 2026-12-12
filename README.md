@@ -5,7 +5,7 @@
 <h1 align="center">Price Tracker</h1>
 
 <p align="center">
-  <b>Your Steam wishlist, the cheapest game keys and hardware prices – in one calm, Mac-style Windows app.</b><br/>
+  <b>Your Steam wishlist, the cheapest game keys and wishlists for everything else – with live prices, price history and deals – in one calm, Mac-style Windows app.</b><br/>
   Built with C# / .NET 10 and Avalonia UI.
 </p>
 
@@ -29,10 +29,10 @@ Price Tracker has three dashboards.
 | | |
 |---|---|
 | **🎮 Games** | Imports your **Steam wishlist** and follows every game's Steam price, discount and regular price, plus the **cheapest key** from [KeyForSteam](https://www.keyforsteam.de). Each game links to its Steam page, its key offers and its [SteamDB](https://steamdb.info) price history. |
-| **🛍️ Wishlist** | Search **[Geizhals](https://geizhals.de)** right inside the app and track any product. Price Tracker records the **cheapest new price** (with shop and number of offers) and the cheapest **used / refurbished** offer. |
+| **🛍️ Wishlists** | As many wishlists as you like – type a product name or paste a link from **[Geizhals](https://geizhals.de)** or almost any shop. Every item shows its live total price with shipping, the cheapest **used / refurbished** offer, and a deal badge when it is unusually cheap. Decorate, rank and export each list (PDF, image, web page, …). |
 | **🔥 Deals** | Everything that is *way* cheaper than usual, in one place – games at an **all-time low**, big Steam sales, unusually cheap keys and items far below their usual price. |
 
-Every game and item has an interactive **price-history chart** (hover for exact prices) and one-click links to the store, the key shop or the Geizhals offer list.
+Every game and wishlist item has an interactive **price-history chart** (hover for exact prices) and one-click links to the store, the key shop or the Geizhals offer list.
 
 ### When is something a deal?
 
@@ -51,12 +51,20 @@ The 15 % item threshold was chosen because normal retail prices on Geizhals drif
 
 <table>
   <tr>
-    <td><img src="docs/screenshots/wishlist.png" alt="Item wishlist with Geizhals prices" /></td>
-    <td><img src="docs/screenshots/deals.png" alt="Deals dashboard" /></td>
+    <td><img src="docs/screenshots/wishlist.png" alt="A wishlist with live prices" /></td>
+    <td><img src="docs/screenshots/wishlist-details.png" alt="Price history pane" /></td>
   </tr>
   <tr>
-    <td align="center"><sub>Wishlist – new &amp; used prices from Geizhals</sub></td>
+    <td align="center"><sub>Wishlists – total with shipping, used offers, deal badges</sub></td>
+    <td align="center"><sub>Price history &amp; used offers of any item or folder</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/deals.png" alt="Deals dashboard" /></td>
+    <td><img src="docs/screenshots/wishlist-dark.png" alt="Wishlists in dark mode" /></td>
+  </tr>
+  <tr>
     <td align="center"><sub>Deals – everything unusually cheap right now</sub></td>
+    <td align="center"><sub>Dark mode · green accent · ocean tint</sub></td>
   </tr>
   <tr>
     <td><img src="docs/screenshots/games-dark.png" alt="Dark mode with purple accent" /></td>
@@ -71,7 +79,7 @@ The 15 % item threshold was chosen because normal retail prices on Geizhals drif
     <td><img src="docs/screenshots/installer.png" alt="Installer" /></td>
   </tr>
   <tr>
-    <td align="center"><sub>Settings – theme, accent colour, font, text size, thresholds</sub></td>
+    <td align="center"><sub>Settings – theme, accent, colour tint, font, zoom, prices, thresholds</sub></td>
     <td align="center"><sub>Installer (with uninstall option)</sub></td>
   </tr>
 </table>
@@ -81,15 +89,22 @@ The 15 % item threshold was chosen because normal retail prices on Geizhals drif
 ## Features
 
 - **Apple-style UI** – rounded corners, macOS "traffic light" window buttons (close / minimise / zoom), sidebar navigation, cards and smooth transitions.
-- **Customisable look** – light, dark or follow-Windows theme; 10 accent colours; any installed font (Inter is bundled); text size 85 – 125 %.
+- **Customisable look** – light, dark or follow-Windows theme; 10 accent colours or any custom colour; 6 background tints; any installed font (Inter is bundled); text size 85 – 125 %; zoom; optional translucent (Mica) sidebar.
 - **Steam wishlist sync** – paste your profile link, custom name or SteamID64. Games removed from the wishlist stop being tracked; games you add by hand stay.
 - **Add games manually** from a built-in Steam store search.
 - **Key prices** from KeyForSteam, with the shop and number of offers.
-- **Geizhals search & tracking** with new and used / refurbished prices.
-- **Folders** – group variants (colours, storage sizes, every board partner's GPU…) into one row that shows the cheapest price across all of them, with a combined price chart. Pick a folder while adding search results, or move items later.
-- **Price history charts** for every game and item. Items use **Geizhals' own daily price history** (often years back), so charts and deal detection work from the day you add something.
+- **Wishlists** – any number of lists. **Type to add**: suggestions with picture and lowest price as you type, or paste a Geizhals link.
+- **Links from any shop** – paste a product link from another shop (Alternate, IKEA, Mindfactory …); name, picture and price are read from the page and kept up to date, and the same product on Geizhals is suggested.
+- **Live prices, shipping included** – every item shows the total you'd pay with the price and delivery cost below it, limited to shops from Germany, Austria and/or the EU if you like. Clicking a name opens the shop with the cheapest offer.
+- **Used / refurbished offers** – the cheapest refurbished offer for the same product, shown under the new price.
+- **Fix prices yourself** – set your own shipping, add a percentage such as 19 % VAT, or enter a fixed price. Corrections survive refreshes, are marked with a pencil and count in totals and exports.
+- **Folders for versions** – group variants (colours, storage sizes, every board partner's GPU…) into one row that shows the cheapest price across all of them, with a combined price chart. Search results that cover several versions can be added as a ready-made folder.
+- **Decorate each list** – 12 gradient covers, 20 icons, 8 patterns, 6 title fonts, list or grid layout, tinted cards, and show/hide pictures, shipping and notes.
+- **Ranking, priorities and notes** – optional #1, #2, #3 ranking (gold, silver, bronze; drag to reorder), ♥ to ♥♥♥ priorities, notes, sorting and a total for each list.
+- **Export anywhere** – PDF, PNG image of the decorated list, web page, Markdown, CSV, text, or a Wishlist file to back up or share (and import again).
+- **Price history charts** for every game and item. Items use **Geizhals' own daily price history** (often years back), so charts and deal detection work from the day you add something. Open the history pane from the chart button or by clicking an item's picture.
 - **Automatic refresh** every 1 – 24 hours while the app is open, or on demand.
-- **Everything stays on your PC** – no account, no telemetry. Data lives in `%APPDATA%\PriceTracker`.
+- **Everything stays on your PC** – no account, no telemetry. Data lives in `%APPDATA%\PriceTracker` (`wishlists.json` holds the wishlists).
 - **Installer with uninstaller** – per-user install (no admin rights), Start-menu and optional desktop shortcut, listed in *Settings › Apps* where it can be uninstalled.
 
 ## Install
@@ -114,9 +129,16 @@ PriceTrackerSetup.exe /quiet
 
 1. Open **Settings** and enter your Steam profile link (your wishlist must be visible – Steam › Privacy settings › *Game details: Public*).
 2. Press **Sync wishlist** on the Games dashboard.
-3. Go to **Wishlist**, search for a product (e.g. *RTX 5070*, *PlayStation 5 Pro*) and press **Track**.
+3. Go to **Wishlists**, start typing a product (e.g. *RTX 5070*, *PlayStation 5 Pro*) or paste a shop link, and pick it.
 4. Check **Deals** now and then – or just glance at the red badge in the sidebar.
 5. **Recommended:** add a free [GG.deals API key](https://gg.deals/api/) in Settings for key prices and real all-time lows from day one. (An [IsThereAnyDeal key](https://isthereanydeal.com/apps/my/) works too for Steam-only lows.)
+
+## Coming from the Wishlist app or an older Price Tracker?
+
+The Wishlist app is now part of Price Tracker. On the first start of version 2.0:
+
+- every list and setting from the Wishlist app (`%APPDATA%\Wishlist`) is imported – the Wishlist app's own files are only read, never changed, so you can uninstall it afterwards;
+- items you tracked in Price Tracker 1.x move to a wishlist called **Tracked items**, with their folders, price history and used offers. A copy of the old data is kept as `data.before-wishlists.json`.
 
 ## How prices are collected
 
@@ -125,9 +147,10 @@ PriceTrackerSetup.exe /quiet
 | Steam | Public store endpoints (`IWishlistService`, `IStoreBrowseService`, `appdetails`, store search). No API key. |
 | GG.deals | Official prices API with your own free key (personal use): cheapest key-shop price plus real all-time lows. Shown with a "Prices by GG.deals" link, as GG.deals requires. **Recommended.** |
 | KeyForSteam | Fallback when no GG.deals key is set. The public product page (its structured `AggregateOffer` data) and the site's quick search. Requests are spaced 8 s apart and paused automatically if the site is unreachable – AllKeyShop's network blocks clients that ask too fast. |
-| Geizhals | Loaded in an embedded Microsoft Edge (WebView2) – exactly like opening the page in a browser – one page at a time with pauses in between. If the site ever asks for a "confirm you're human" check, Price Tracker shows that page and **you** complete it; the app never tries to solve or bypass such checks. |
+| Geizhals | Search, prices and shipping are read from the public pages; price history and blocked requests go through an embedded Microsoft Edge (WebView2) – exactly like opening the page in a browser – one page at a time with pauses in between. If the site ever asks for a "confirm you're human" check, Price Tracker shows that page and **you** complete it; the app never tries to solve or bypass such checks. |
 | SteamDB | Linked, not scraped – SteamDB asks people not to scrape it, so "SteamDB" buttons open its price-history page in your browser. |
 | IsThereAnyDeal | Optional, official API with your own key. |
+| Other shops | For pasted shop links: the product page's structured data (name, picture, price), loaded once per refresh. |
 
 Price Tracker is a personal tool: please keep refresh intervals reasonable. It is not affiliated with Valve, KeyForSteam/AllKeyShop, Geizhals, SteamDB or IsThereAnyDeal. Website layouts change – if a source stops working, please open an issue.
 
@@ -145,6 +168,7 @@ Scripts (run from the repo root with `powershell -ExecutionPolicy Bypass -File �
 
 | Script | Purpose |
 |---|---|
+| `dotnet test` | Runs the tests (parsers, prices, folders, ranking, exports, migration, UI). |
 | `scripts/build-release.ps1` | Builds `Release\PriceTracker.exe` (portable) and `Release\PriceTrackerSetup.exe` (installer). |
 | `scripts/screenshots.ps1` | Re-renders the README screenshots from sample data (your real data is never touched). |
 | `scripts/selftest.ps1` | Live check of every data source (Steam, KeyForSteam, Geizhals) – handy when a site changes its layout. |
@@ -159,8 +183,11 @@ src/
     Services/              Steam, KeyForSteam, Geizhals, IsThereAnyDeal, WebView2 fetcher,
                            tracker (refresh + history), deal rules, theming, storage
     ViewModels/            one view model per dashboard + settings
-    Views/                 MainWindow (sidebar + traffic lights), Games, Wishlist, Deals, Settings
+    Views/                 MainWindow (sidebar + traffic lights), Games, Deals, Settings
     Controls/PriceChart.cs custom-drawn price-history chart
+    Wishlists/             the wishlists page: lists, decorations, shop links, exports, price history pane,
+                           and the one-time move of old data
+tests/PriceTracker.Tests/  xUnit + Avalonia headless tests
   Installer/               PriceTrackerSetup.exe – Avalonia installer / uninstaller with embedded payload
 scripts/                   build, screenshot, self-test and icon scripts
 docs/                      icon and screenshots for this README

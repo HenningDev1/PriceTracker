@@ -1,0 +1,103 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PriceTracker.Wishlists.ViewModels"
+             xmlns:v="using:PriceTracker.Wishlists.Views"
+             x:Class="PriceTracker.Wishlists.Views.WishlistsView"
+             x:DataType="vm:WishlistsViewModel"
+             Focusable="True">
+
+  <!-- The wishlist pages bring their own look; it only applies inside this page. -->
+  <UserControl.Styles>
+    <StyleInclude Source="avares://PriceTracker/Wishlists/Styles/AppStyles.axaml" />
+  </UserControl.Styles>
+
+  <UserControl.DataTemplates>
+    <DataTemplate DataType="vm:WishlistViewModel"><v:WishlistView /></DataTemplate>
+    <DataTemplate DataType="vm:DecorateViewModel"><v:DecorateSheet /></DataTemplate>
+    <DataTemplate DataType="vm:ExportViewModel"><v:ExportSheet /></DataTemplate>
+    <DataTemplate DataType="vm:ConfirmViewModel"><v:ConfirmSheet /></DataTemplate>
+    <DataTemplate DataType="vm:PromptViewModel"><v:PromptSheet /></DataTemplate>
+    <DataTemplate DataType="vm:EditPriceViewModel"><v:EditPriceSheet /></DataTemplate>
+    <DataTemplate DataType="vm:PriceInsightViewModel"><v:PriceInsightView /></DataTemplate>
+  </UserControl.DataTemplates>
+
+  <Panel Name="Root">
+    <Grid ColumnDefinitions="Auto,*,Auto">
+
+      <!-- ================= The wishlists (make room while the price history is open) -->
+      <Border Width="224" BorderBrush="{DynamicResource SeparatorBrush}" BorderThickness="0,0,1,0"
+              IsVisible="{Binding Details, Converter={x:Static ObjectConverters.IsNull}}">
+        <Grid RowDefinitions="Auto,*,Auto">
+          <Grid ColumnDefinitions="*,Auto,Auto" Margin="20,22,10,8">
+            <TextBlock Text="Wishlists" Classes="section" VerticalAlignment="Center" />
+            <Button Grid.Column="1" Theme="{StaticResource GhostIconButton}" Command="{Binding ImportCommand}" ToolTip.Tip="Import a Wishlist file (.json)">
+              <Path Classes="icon" Data="{StaticResource IconImport}" Width="15" Height="15" />
+            </Button>
+            <Button Grid.Column="2" Theme="{StaticResource GhostIconButton}" Command="{Binding NewListCommand}" ToolTip.Tip="New wishlist (Ctrl+N)">
+              <Path Classes="icon" Data="{StaticResource IconPlus}" Width="15" Height="15" />
+            </Button>
+          </Grid>
+
+          <ScrollViewer Grid.Row="1">
+            <ItemsControl ItemsSource="{Binding Lists}" Margin="10,0,10,10">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="vm:WishlistViewModel">
+                  <RadioButton Theme="{StaticResource NavItem}" GroupName="wishlists" IsChecked="{Binding IsSelected, Mode=OneWay}"
+                               Command="{Binding $parent[ItemsControl].((vm:WishlistsViewModel)DataContext).SelectCommand}" CommandParameter="{Binding}">
+                    <RadioButton.ContextMenu>
+                      <ContextMenu>
+                        <MenuItem Header="Rename…" Command="{Binding Main.RenameListCommand}" CommandParameter="{Binding}" />
+                        <MenuItem Header="Decorate…" Command="{Binding Main.DecorateCommand}" CommandParameter="{Binding}" />
+                        <MenuItem Header="Export…" Command="{Binding Main.ExportCommand}" CommandParameter="{Binding}" />
+                        <MenuItem Header="Duplicate" Command="{Binding Main.DuplicateListCommand}" CommandParameter="{Binding}" />
+                        <Separator />
+                        <MenuItem Header="Delete wishlist…" Command="{Binding Main.DeleteListCommand}" CommandParameter="{Binding}" />
+                      </ContextMenu>
+                    </RadioButton.ContextMenu>
+                    <Grid ColumnDefinitions="Auto,*">
+                      <Border Width="30" Height="30" CornerRadius="8" Background="{Binding Cover.Brush}">
+                        <Path Classes="icon white" Data="{Binding Icon.Geometry}" Width="16" Height="16" StrokeThickness="1.9" />
+                      </Border>
+                      <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Name}" FontSize="13.5" FontWeight="Medium" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{Binding Summary}" Classes="caption" FontSize="11.5" TextTrimming="CharacterEllipsis" />
+                      </StackPanel>
+                    </Grid>
+                  </RadioButton>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+
+          <TextBlock Grid.Row="2" Classes="caption tertiary" Margin="20,0,16,14" TextWrapping="Wrap"
+                     Text="Right-click a list to rename, decorate, export or delete it." />
+        </Grid>
+      </Border>
+
+      <!-- ================= The open wishlist -->
+      <TransitioningContentControl Grid.Column="1" Content="{Binding CurrentPage}">
+        <TransitioningContentControl.PageTransition>
+          <CrossFade Duration="0:0:0.16" />
+        </TransitioningContentControl.PageTransition>
+      </TransitioningContentControl>
+
+      <!-- ================= Price history pane -->
+      <Border Grid.Column="2" Width="384" IsVisible="{Binding Details, Converter={x:Static ObjectConverters.IsNotNull}}"
+              BorderBrush="{DynamicResource SeparatorBrush}" BorderThickness="1,0,0,0">
+        <ContentControl Content="{Binding Details}" />
+      </Border>
+    </Grid>
+
+    <!-- ================= Toast -->
+    <Border Classes="toast" IsVisible="{Binding ToastText, Converter={x:Static ObjectConverters.IsNotNull}}"
+            HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="224,0,0,28">
+      <TextBlock Text="{Binding ToastText}" Foreground="White" FontWeight="Medium" FontSize="13" />
+    </Border>
+
+    <!-- ================= Sheets / dialogs -->
+    <Panel IsVisible="{Binding Overlay, Converter={x:Static ObjectConverters.IsNotNull}}">
+      <Border Background="{DynamicResource OverlayBrush}" PointerPressed="OnOverlayPressed" />
+      <ContentControl Content="{Binding Overlay}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="24" />
+    </Panel>
+  </Panel>
+</UserControl>

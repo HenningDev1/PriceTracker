@@ -3,6 +3,16 @@ using PriceTracker.Models;
 
 namespace PriceTracker.Services;
 
+/// What the tracker needs from the wishlist page.
+public interface IWishlistSource
+{
+    bool HasProducts { get; }
+    /// Refreshes every product; returns how many couldn't be loaded.
+    Task<int> RefreshAllAsync(bool quiet);
+    /// Loads Geizhals' price history for products that don't have it yet; returns how many got one.
+    Task<int> BackfillHistoryAsync();
+}
+
 /// Owns the tracked data and keeps it fresh. All members are used from the UI thread.
 public sealed class Tracker
 {
@@ -44,29 +54,34 @@ public sealed class Tracker
     private async Task AutoRefreshAsync()
     {
         if (!AutoRefreshEnabled || IsBusy) return;
-        if (Data.Games.Count == 0 && Data.Items.Count == 0 && string.IsNullOrWhiteSpace(Settings.SteamProfile)) return;
+        if (Data.Games.Count == 0 && Wishlists is not { HasProducts: true } && string.IsNullOrWhiteSpace(Settings.SteamProfile)) return;
         var due = Data.LastRefresh == null || DateTime.Now - Data.LastRefresh > TimeSpan.FromHours(Math.Max(1, Settings.RefreshHours));
         if (due) { await RefreshAllAsync(syncWishlist: true); return; }
 
-        // Items that have never had Geizhals' own history (added before it existed, or the fetch failed):
-        // pick it up now instead of waiting for the next scheduled refresh. Tried once per app run.
-        var missing = Data.Items.Where(i => i.GeizhalsHistoryFetched == null
-                                            && System.Text.RegularExpressions.Regex.IsMatch(i.Url, @"-a\d+\.html")
-                                            && _historyTried.Add(i.Url)).ToList();
         var gamesMissing = Data.Games.Where(g => (g.GgHistoryFetched == null || (g.SteamHistoryFetched == null && !string.IsNullOrWhiteSpace(Settings.ItadApiKey))) && !g.IsFree && _historyTried.Add("game:" + g.AppId)).ToList();
         if (gamesMissing.Count > 0)
             await RunAsync(async () => { await FetchGameHistoriesAsync(gamesMissing); Status("Game price histories loaded"); });
-        if (missing.Count > 0)
+        // Products that have never had Geizhals' own history (added before it existed, or the fetch failed):
+        // pick it up now instead of waiting for the next scheduled refresh. Tried once per app run.
+        if (Wishlists != null && !_wishlistHistoryTried)
+        {
+            _wishlistHistoryTried = true;
             await RunAsync(async () =>
             {
-                await RefreshItemsCoreAsync(missing);
-                Status($"Loaded Geizhals price history for {missing.Count(i => i.GeizhalsHistory.Count > 0)} item(s)");
+                int n = await Wishlists.BackfillHistoryAsync();
+                if (n > 0) Status($"Loaded Geizhals price history for {n} item(s)");
             });
+        }
     }
+
+    private bool _wishlistHistoryTried;
 
     private readonly HashSet<string> _historyTried = new();
 
     public void Save() => Storage.SaveData(Data);
+
+    /// Lets the pages (deal list, badges) know that prices changed.
+    public void NotifyChanged() => DataChanged?.Invoke();
 
     private void Status(string s) => StatusChanged?.Invoke(s);
 
@@ -93,12 +108,12 @@ public sealed class Tracker
             if (syncWishlist && !string.IsNullOrWhiteSpace(Settings.SteamProfile))
             {
                 try { await SyncWishlistCoreAsync(); }
-                catch (Exception ex) { errors.Add("Wishlist: " + ex.Message); }
+                catch (Exception ex) { errors.Add("Steam wishlist: " + ex.Message); }
             }
             try { await RefreshGamesCoreAsync(); }
             catch (Exception ex) { errors.Add("Games: " + ex.Message); }
-            try { await RefreshItemsCoreAsync(); }
-            catch (Exception ex) { errors.Add("Items: " + ex.Message); }
+            try { await RefreshWishlistsCoreAsync(); }
+            catch (Exception ex) { errors.Add("Wishlists: " + ex.Message); }
             Data.LastRefresh = DateTime.Now;
             Save();
         }
@@ -228,7 +243,8 @@ public sealed class Tracker
                 g.KeyHistoricLow = ggp.HistoricalKeyshops;
                 // ITAD's low is Steam-specific; GG.deals' retail low covers all official stores – use it if ITAD has none.
                 if (string.IsNullOrWhiteSpace(Settings.ItadApiKey)) g.SteamHistoricLow = ggp.HistoricalRetail;
-                if (Settings.TrackKeys && ggp.CurrentKeyshops.HasValue)
+                // With "Skip Steam gifts" the price comes from the offer list (below), not this mixed value.
+                if (Settings.TrackKeys && ggp.CurrentKeyshops.HasValue && !(Settings.SkipSteamGifts && BrowserFetcher.IsAvailable))
                 {
                     g.KeyPrice = ggp.CurrentKeyshops;
                     g.KeyShop = "Key shops via GG.deals";
@@ -237,7 +253,8 @@ public sealed class Tracker
                     keyFresh = true;
                 }
             }
-            if (Settings.TrackKeys && !g.IsFree && !keyFresh)
+            bool fromOfferList = Settings.TrackKeys && Settings.SkipSteamGifts && BrowserFetcher.IsAvailable && !g.IsFree && g.GgDealsUrl != null;
+            if (Settings.TrackKeys && !g.IsFree && !keyFresh && !fromOfferList)
             {
                 Status($"Checking key prices {i}/{games.Count} · {g.Name}");
                 try
@@ -257,7 +274,7 @@ public sealed class Tracker
             }
             g.LastChecked = DateTime.Now;
             // Only record key prices we actually just saw (a stale value would fake a flat line).
-            Record(g.History, g.SteamPrice, keyFresh ? g.KeyPrice : null);
+            if (!fromOfferList) Record(g.History, g.SteamPrice, keyFresh ? g.KeyPrice : null);
             if (i % 5 == 0) { Save(); DataChanged?.Invoke(); }
         }
         await FetchGameHistoriesAsync(games);
@@ -290,132 +307,51 @@ public sealed class Tracker
             }
         }
         if (!BrowserFetcher.IsAvailable) return;
-        var due = games.Where(g => !g.IsFree && (g.GgHistoryFetched == null || DateTime.Now - g.GgHistoryFetched > TimeSpan.FromHours(20))).ToList();
+        static bool HistoryDue(GameEntry g) => g.GgHistoryFetched == null || DateTime.Now - g.GgHistoryFetched > TimeSpan.FromHours(20);
+        bool offerList = Settings.TrackKeys && Settings.SkipSteamGifts;
+        var due = games.Where(g => !g.IsFree && (HistoryDue(g) || (offerList && g.GgDealsUrl != null))).ToList();
         int n = 0;
         foreach (var g in due)
         {
             n++;
-            Status($"Loading price history {n}/{due.Count} · {g.Name}");
+            Status(offerList ? $"Checking keys (no gifts) {n}/{due.Count} · {g.Name}" : $"Loading price history {n}/{due.Count} · {g.Name}");
+            bool wantHistory = HistoryDue(g);
             try
             {
-                var h = await GgDealsService.GetHistoryAsync(g.GgDealsUrl ?? GgDealsService.GameUrl(g.AppId));
-                if (h is { Count: > 0 }) g.GgHistory = h;
-                g.GgHistoryFetched = DateTime.Now;
+                var (offers, h) = await GgDealsService.GetPageAsync(g.GgDealsUrl ?? GgDealsService.GameUrl(g.AppId), wantHistory);
+                if (wantHistory)
+                {
+                    if (h is { Count: > 0 }) g.GgHistory = h;
+                    g.GgHistoryFetched = DateTime.Now;
+                }
+                if (offerList && g.GgDealsUrl != null)
+                {
+                    var keys = offers.Where(o => !o.IsGift).OrderBy(o => o.Price).ToList();
+                    var best = keys.FirstOrDefault();
+                    g.KeyPrice = best?.Price;
+                    g.KeyShop = best == null ? (offers.Count > 0 ? "Only Steam gifts listed" : null) : best.Shop;
+                    g.KeyOffers = keys.Count;
+                    g.KeyOfferUrl = best?.Url;
+                    g.KeySource = "GG.deals";
+                    Record(g.History, g.SteamPrice, g.KeyPrice);
+                }
             }
-            catch { /* optional; tried again next refresh */ }
+            catch (Exception ex) { if (offerList) g.LastError = "Keys: " + ex.Message; }
             if (n % 5 == 0) { Save(); DataChanged?.Invoke(); }
             if (n < due.Count) await Task.Delay(1500);
         }
     }
 
-    // ---------- items ----------
+    // ---------- wishlists ----------
 
-    public Task AddItemAsync(GhSearchHit hit, string? folder = null) => RunAsync(async () =>
+    /// The wishlist page refreshes its products itself; the tracker only decides when.
+    public IWishlistSource? Wishlists { get; set; }
+
+    private async Task RefreshWishlistsCoreAsync()
     {
-        folder = string.IsNullOrWhiteSpace(folder) ? null : folder.Trim();
-        var existing = Data.Items.FirstOrDefault(x => x.Url == hit.Url);
-        if (existing != null)
-        {
-            if (folder != null && existing.Folder != folder) { existing.Folder = folder; Status($"Moved {hit.Name} to {folder}"); }
-            else Status($"{hit.Name} is already on your wishlist");
-            return;
-        }
-        var item = new ItemEntry { Url = hit.Url, Name = hit.Name, ImageUrl = hit.Image, NewPrice = hit.Price, Folder = folder };
-        Data.Items.Add(item);
-        DataChanged?.Invoke();
-        await RefreshItemsCoreAsync(new[] { item });
-        Status($"Tracking {item.Name}");
-    });
-
-    // ---------- folders ----------
-
-    public IEnumerable<string> Folders => Data.Items.Where(i => i.Folder != null).Select(i => i.Folder!).Distinct().OrderBy(f => f);
-
-    public void MoveToFolder(ItemEntry item, string? folder)
-    {
-        item.Folder = string.IsNullOrWhiteSpace(folder) ? null : folder.Trim();
-        Save();
-        DataChanged?.Invoke();
-    }
-
-    public void RenameFolder(string from, string to)
-    {
-        to = to.Trim();
-        if (to.Length == 0 || to == from) return;
-        foreach (var i in Data.Items.Where(i => i.Folder == from)) i.Folder = to;
-        Save();
-        DataChanged?.Invoke();
-    }
-
-    /// Dissolves a folder; its items stay on the wishlist.
-    public void Ungroup(string folder)
-    {
-        foreach (var i in Data.Items.Where(i => i.Folder == folder)) i.Folder = null;
-        Save();
-        DataChanged?.Invoke();
-    }
-
-    public void RemoveItem(ItemEntry i)
-    {
-        Data.Items.Remove(i);
-        Save();
-        DataChanged?.Invoke();
-    }
-
-    public Task RefreshItemsAsync() => RunAsync(async () =>
-    {
-        await RefreshItemsCoreAsync();
-        Status($"Items updated {DateTime.Now:HH:mm}");
-    });
-
-    private async Task RefreshItemsCoreAsync(IReadOnlyList<ItemEntry>? only = null)
-    {
-        var items = (only ?? Data.Items).ToList();
-        if (items.Count == 0) return;
-        if (!BrowserFetcher.IsAvailable)
-            throw new InvalidOperationException("Geizhals needs the Microsoft Edge WebView2 runtime, which isn't installed.");
-        int i = 0;
-        foreach (var item in items)
-        {
-            i++;
-            Status($"Checking Geizhals {i}/{items.Count} · {item.Name}");
-            try
-            {
-                // Geizhals' own history is fetched once a day at most (it's daily data).
-                bool wantHistory = item.GeizhalsHistoryFetched == null || DateTime.Now - item.GeizhalsHistoryFetched > TimeSpan.FromHours(20);
-                var (p, gh) = await GeizhalsService.GetProductWithHistoryAsync(item.Url, wantHistory);
-                if (p == null) throw new InvalidOperationException("No data");
-                if (gh is { Count: > 0 })
-                {
-                    item.GeizhalsHistory = gh;
-                    item.GeizhalsHistoryFetched = DateTime.Now;
-                }
-                if (!string.IsNullOrWhiteSpace(p.Name)) item.Name = p.Name;
-                item.ImageUrl = p.Image ?? item.ImageUrl;
-                var best = p.Offers.Where(o => o.Price.HasValue).OrderBy(o => o.Price).FirstOrDefault();
-                item.NewPrice = best?.Price ?? Http.ParsePrice(p.FromText);
-                item.NewShop = best?.Shop;
-                item.OfferCount = p.Offers.Count;
-                item.UsedPrice = p.Used?.Price;
-                item.UsedLabel = p.Used?.Label;
-                item.UsedUrl = p.Used?.Url;
-                item.LastError = null;
-                Record(item.History, item.NewPrice, item.UsedPrice);
-            }
-            catch (Exception ex) { item.LastError = ex.Message; }
-            item.LastChecked = DateTime.Now;
-            DataChanged?.Invoke();
-            if (i < items.Count) await Task.Delay(1500);
-        }
-    }
-
-    public async Task<List<GhSearchHit>> SearchItemsAsync(string query)
-    {
-        if (!BrowserFetcher.IsAvailable)
-            throw new InvalidOperationException("Geizhals needs the Microsoft Edge WebView2 runtime, which isn't installed.");
-        Status($"Searching Geizhals for \"{query}\"…");
-        var hits = await GeizhalsService.SearchAsync(Settings.GeizhalsDomain, query);
-        Status(hits.Count == 0 ? "Nothing found" : $"{hits.Count} results");
-        return hits;
+        if (Wishlists is not { HasProducts: true } w) return;
+        Status("Checking wishlist prices…");
+        var failed = await w.RefreshAllAsync(quiet: true);
+        if (failed > 0) throw new InvalidOperationException($"{failed} price(s) couldn't be loaded");
     }
 }

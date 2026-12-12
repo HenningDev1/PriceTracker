@@ -3,6 +3,8 @@ using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using PriceTracker.Services;
+using PriceTracker.Wishlists.Services;
+using PriceTracker.Wishlists.ViewModels;
 
 namespace PriceTracker.ViewModels;
 
@@ -107,130 +109,25 @@ public sealed partial class GamesPageViewModel : PageViewModel
     }
 }
 
-// ───────────────────────────── Items ─────────────────────────────
+// ───────────────────────────── Wishlists ─────────────────────────────
 
-public sealed partial class ItemHitViewModel : ObservableObject
+/// The Wishlist page: every wishlist with live prices, price history, used offers and deals.
+public sealed class WishlistsPageViewModel : PageViewModel
 {
-    public GhSearchHit Hit { get; }
-    [ObservableProperty] private Bitmap? _image;
-    [ObservableProperty] private bool _added;
-    public ItemHitViewModel(GhSearchHit hit, bool added) { Hit = hit; _added = added; _ = Load(); }
-    private async Task Load() => Image = await ImageLoader.GetAsync(Hit.Image, 200);
-    public string Name => Hit.Name;
-    public string PriceText => Hit.Price.HasValue ? "from " + Format.Money(Hit.Price) : "no offers";
-    public string OffersText => (Hit.Variants ? "Several variants · " : "") + (Hit.Offers ?? "");
-    [RelayCommand] private void Open() => Links.Open(Hit.Url);
-}
-
-public sealed partial class ItemsPageViewModel : PageViewModel
-{
-    public override string Title => "Wishlist";
-    /// Loose items plus folders (and, under an open folder, its variants).
-    public ObservableCollection<object> Rows { get; } = new();
-    public ObservableCollection<ItemHitViewModel> SearchResults { get; } = new();
-    public ObservableCollection<string> Folders { get; } = new();
-
-    private List<ItemViewModel> _items = new();
-    private List<FolderViewModel> _folders = new();
-
-    [ObservableProperty] private string _searchText = "";
-    [ObservableProperty] private bool _isSearching;
-    [ObservableProperty] private bool _showResults;
-    [ObservableProperty] private object? _selected;
-    [ObservableProperty] private string _subtitle = "";
-    /// New items from the search results go into this folder (empty = no folder).
-    [ObservableProperty] private string _targetFolder = "";
-
-    public bool IsEmpty => _items.Count == 0;
-    public bool HasFolders => Folders.Count > 0;
-
-    public ItemsPageViewModel(Tracker tracker) : base(tracker) { }
-
-    public override void Reload()
-    {
-        var keep = Key(Selected);
-        _items = Tracker.Data.Items.Select(i => new ItemViewModel(i, Tracker)).ToList();
-        _folders = _items.Where(i => i.InFolder).GroupBy(i => i.Folder!)
-            .Select(g => new FolderViewModel(g.Key, g.OrderBy(i => i.Entry.NewPrice ?? decimal.MaxValue).ToList(), Tracker, Relayout))
-            .OrderByDescending(f => f.IsDeal).ThenBy(f => f.Name).ToList();
-        Folders.Clear();
-        foreach (var f in _folders) Folders.Add(f.Name);
-        Relayout();
-        Selected = Rows.FirstOrDefault(r => Key(r) == keep)
-                   ?? (object?)_items.FirstOrDefault(i => Key(i) == keep)
-                   ?? Rows.FirstOrDefault();
-        foreach (var r in SearchResults) r.Added = Tracker.Data.Items.Any(x => x.Url == r.Hit.Url);
-
-        var deals = _items.Count(i => i.IsDeal);
-        Subtitle = _items.Count == 0 ? "Search Geizhals and add items to track their prices"
-            : $"{_items.Count} item{(_items.Count == 1 ? "" : "s")}" + (_folders.Count > 0 ? $" · {_folders.Count} folder{(_folders.Count == 1 ? "" : "s")}" : "")
-              + $" · prices from {Tracker.Settings.GeizhalsDomain}" + (deals > 0 ? $" · {deals} deal{(deals == 1 ? "" : "s")}" : "");
-        OnPropertyChanged(nameof(IsEmpty));
-        OnPropertyChanged(nameof(HasFolders));
-    }
-
-    /// Rebuilds the visible rows (e.g. after opening/closing a folder) without reloading anything.
-    private void Relayout()
-    {
-        var sel = Selected;
-        Rows.Clear();
-        foreach (var f in _folders)
-        {
-            Rows.Add(f);
-            if (f.IsExpanded)
-                foreach (var m in f.Members) Rows.Add(new ItemViewModel(m.Entry, Tracker) { IsChild = true });
-        }
-        foreach (var i in _items.Where(i => !i.InFolder).OrderByDescending(i => i.IsDeal).ThenBy(i => i.Name)) Rows.Add(i);
-        foreach (var f in _folders) f.NotifyExpanded();
-        if (sel != null) Selected = Rows.FirstOrDefault(r => Key(r) == Key(sel)) ?? sel;
-    }
-
-    public void SelectRow(ItemViewModel item)
-    {
-        var folder = _folders.FirstOrDefault(f => f.Name == item.Folder);
-        if (folder is { IsExpanded: false }) folder.ToggleCommand.Execute(null);
-        Selected = Rows.FirstOrDefault(r => r is ItemViewModel i && i.Url == item.Url) ?? item;
-    }
-
-    private static string? Key(object? row) => row switch
-    {
-        ItemViewModel i => "i:" + i.Url,
-        FolderViewModel f => "f:" + f.Name,
-        _ => null,
-    };
-
-    [RelayCommand] private void UseFolder(string name) => TargetFolder = name;
-
-    [RelayCommand]
-    private async Task Search()
-    {
-        if (string.IsNullOrWhiteSpace(SearchText) || IsSearching) return;
-        IsSearching = true;
-        ShowResults = true;
-        SearchResults.Clear();
-        try
-        {
-            var hits = await Tracker.SearchItemsAsync(SearchText.Trim());
-            foreach (var h in hits)
-                SearchResults.Add(new ItemHitViewModel(h, Tracker.Data.Items.Any(x => x.Url == h.Url)));
-        }
-        catch (Exception ex) { App.Main?.SetStatus("Geizhals search failed: " + ex.Message); }
-        finally { IsSearching = false; }
-    }
-
-    [RelayCommand] private void CloseResults() { ShowResults = false; }
-
-    [RelayCommand]
-    private async Task Add(ItemHitViewModel hit)
-    {
-        hit.Added = true;
-        await Tracker.AddItemAsync(hit.Hit, TargetFolder);
-    }
-
-    [RelayCommand] private Task Refresh() => Tracker.RefreshItemsAsync();
+    public override string Title => "Wishlists";
+    public WishlistsViewModel Hub { get; }
+    public WishlistsPageViewModel(Tracker tracker, WishlistsViewModel hub) : base(tracker) => Hub = hub;
+    public override void Reload() { }
 }
 
 // ───────────────────────────── Deals ─────────────────────────────
+
+public sealed class DealLink(string label, string url)
+{
+    public string Label { get; } = label;
+    public string Url { get; } = url;
+    public IRelayCommand OpenCommand { get; } = new RelayCommand(() => Links.Open(url));
+}
 
 public sealed partial class DealViewModel : ObservableObject
 {
@@ -241,20 +138,33 @@ public sealed partial class DealViewModel : ObservableObject
     public required string PriceText { get; init; }
     public string? OldPriceText { get; init; }
     public required string Kind { get; init; }       // "Game" | "Item"
-    public required string PrimaryLabel { get; init; }
-    public required string PrimaryUrl { get; init; }
-    public string? SecondaryLabel { get; init; }
-    public string? SecondaryUrl { get; init; }
-    public bool HasSecondary => SecondaryUrl != null;
+    /// <summary>Shop buttons, cheapest first; the first one is drawn as the main button.</summary>
+    public required IReadOnlyList<DealLink> Links { get; init; }
+    public DealLink? MainLink => Links.FirstOrDefault();
+    public IEnumerable<DealLink> MoreLinks => Links.Skip(1);
     public bool HasOldPrice => OldPriceText != null;
     public bool IsAllTimeLow { get; init; }
     public double Score { get; init; }
     public bool Wide { get; init; }
 
+    // Side-by-side comparison of the two ways to buy (games: Steam vs. key; items: new vs. used)
+    public string? ALabel { get; init; }
+    public string? APrice { get; init; }
+    public string? BLabel { get; init; }
+    public string? BPrice { get; init; }
+    public bool ACheaper { get; init; }
+    public bool BCheaper { get; init; }
+    public bool HasCompare => APrice != null && BPrice != null;
+    /// <summary>"with a key" / "on Steam" – where the big price comes from.</summary>
+    public string? PriceSource { get; init; }
+    public bool HasPriceSource => PriceSource != null;
+
+    /// <summary>Opens the game or item with its full details and price history.</summary>
+    public Action? ShowDetails { get; init; }
+
     public async Task LoadAsync(string? url, int width) => Image = await ImageLoader.GetAsync(url, width);
 
-    [RelayCommand] private void OpenPrimary() => Links.Open(PrimaryUrl);
-    [RelayCommand] private void OpenSecondary() => Links.Open(SecondaryUrl);
+    [RelayCommand] private void OpenDetails() => ShowDetails?.Invoke();
 }
 
 public sealed partial class DealsPageViewModel : PageViewModel
@@ -285,46 +195,76 @@ public sealed partial class DealsPageViewModel : PageViewModel
             var deals = DealRules.ForGame(g, s);
             if (deals.Count == 0) continue;
             var top = deals.OrderByDescending(d => d.Score).First();
-            bool keyDeal = top.Kind == DealKind.CheapKey;
+            // Always buy where it's cheapest: a key is usually cheaper even when the deal is Steam's sale
+            bool keyCheaper = g.KeyPrice is { } kp && (g.SteamPrice is not { } sp0 || kp < sp0);
+            var steamUrl = SteamService.StoreUrl(g.AppId);
+            var keysUrl = g.KeySource == "GG.deals" && g.GgDealsUrl != null ? g.GgDealsUrl
+                : g.KeyPageUrl ?? $"https://www.keyforsteam.de/?s={Uri.EscapeDataString(g.Name)}";
+            var steamLink = new DealLink("Steam", steamUrl);
+            var keyLink = g.KeyPrice.HasValue ? new DealLink("View keys", keysUrl) : null;
+            var links = new List<DealLink>();
+            if (keyCheaper) { links.Add(keyLink!); links.Add(steamLink); }
+            else { links.Add(steamLink); if (keyLink != null) links.Add(keyLink); }
+            links.Add(new DealLink("SteamDB", SteamService.SteamDbUrl(g.AppId)));
+            var best = keyCheaper ? g.KeyPrice : g.SteamPrice;
+            var appId = g.AppId;
             var vm = new DealViewModel
             {
                 Name = g.Name,
                 Badge = top.Badge,
                 Reason = string.Join("\n", deals.Select(d => d.Reason)),
-                PriceText = Format.Money(keyDeal ? g.KeyPrice : g.SteamPrice),
-                OldPriceText = (keyDeal || g.Discount > 0) ? Format.Money(g.SteamRegular) : null,
+                PriceText = Format.Money(best),
+                OldPriceText = g.SteamRegular is { } reg && reg > (best ?? 0) ? Format.Money(reg) : null,
+                PriceSource = g.KeyPrice.HasValue ? keyCheaper ? "with a key" : "on Steam" : null,
                 Kind = "Game",
-                PrimaryLabel = keyDeal ? "View keys" : "Steam",
-                PrimaryUrl = keyDeal ? (g.KeySource == "GG.deals" ? g.GgDealsUrl : g.KeyPageUrl) ?? SteamService.StoreUrl(g.AppId) : SteamService.StoreUrl(g.AppId),
-                SecondaryLabel = keyDeal ? "Steam" : "SteamDB",
-                SecondaryUrl = keyDeal ? SteamService.StoreUrl(g.AppId) : SteamService.SteamDbUrl(g.AppId),
+                Links = links,
+                ALabel = "STEAM",
+                APrice = g.SteamPrice is { } sp ? Format.Money(sp) + (g.Discount > 0 ? $"  −{g.Discount}%" : "") : null,
+                BLabel = "BEST KEY",
+                BPrice = g.KeyPrice is { } k ? Format.Money(k) : null,
+                ACheaper = !keyCheaper,
+                BCheaper = keyCheaper,
                 IsAllTimeLow = deals.Any(d => d.Kind == DealKind.AllTimeLow) || deals.Any(d => d.Badge.Contains("all-time", StringComparison.OrdinalIgnoreCase)),
                 Score = top.Score,
                 Wide = true,
+                ShowDetails = () => App.Main?.ShowGame(appId),
             };
             _ = vm.LoadAsync(g.CoverUrl, 460);
             list.Add(vm);
         }
-        foreach (var i in Tracker.Data.Items)
+        foreach (var e in WishlistStore.AllProducts().Where(e => e.GeizhalsId != null || e.IsShopLink))
         {
+            var i = WishTracking.AsItem(e);
             var deals = DealRules.ForItem(i, s);
             if (deals.Count == 0) continue;
             var top = deals.OrderByDescending(d => d.Score).First();
             bool used = top.Kind == DealKind.UsedBargain;
+            var page = string.IsNullOrEmpty(i.Url) ? e.Price?.ShopUrl ?? "" : i.Url;
+            var links = new List<DealLink>();
+            if (used && i.UsedUrl is { Length: > 0 } usedUrl) links.Add(new DealLink("Used offer", usedUrl));
+            if (e.Price?.ShopUrl is { Length: > 0 } shop && !e.IsShopLink) links.Add(new DealLink("Cheapest shop", shop));
+            if (page.Length > 0) links.Add(new DealLink(e.IsShopLink ? "Shop" : "Geizhals", page));
+            if (!used && i.UsedUrl is { Length: > 0 } usedLink) links.Add(new DealLink("Used offer", usedLink));
+            var entry = e;
             var vm = new DealViewModel
             {
                 Name = i.Name,
                 Badge = top.Badge,
-                Reason = string.Join("\n", deals.Select(d => d.Reason)),
+                Reason = string.Join('\n', deals.Select(d => d.Reason)),
                 PriceText = Format.Money(used ? i.UsedPrice : i.NewPrice),
                 OldPriceText = used ? Format.Money(i.NewPrice) : DealRules.UsualPrice(i) is { } u ? Format.Money(u) : null,
+                PriceSource = i.UsedPrice.HasValue ? used ? "used" : "new" : null,
                 Kind = "Item",
-                PrimaryLabel = used ? "Used offer" : "Geizhals",
-                PrimaryUrl = used ? i.UsedUrl ?? i.Url : i.Url,
-                SecondaryLabel = used ? "Geizhals" : null,
-                SecondaryUrl = used ? i.Url : null,
+                Links = links,
+                ALabel = "NEW",
+                APrice = i.NewPrice is { } np ? Format.Money(np) : null,
+                BLabel = "USED",
+                BPrice = i.UsedPrice is { } up ? Format.Money(up) : null,
+                ACheaper = i.NewPrice is { } n1 && (i.UsedPrice is not { } u1 || n1 <= u1),
+                BCheaper = i.UsedPrice is { } u2 && (i.NewPrice is not { } n2 || u2 < n2),
                 IsAllTimeLow = top.Kind == DealKind.AllTimeLow,
                 Score = top.Score,
+                ShowDetails = () => App.Main?.ShowWishlistItem(entry),
             };
             _ = vm.LoadAsync(i.ImageUrl, 300);
             list.Add(vm);

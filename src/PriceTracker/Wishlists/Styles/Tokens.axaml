@@ -1,0 +1,110 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!-- Neutral surfaces. BgWindow/BgSidebar/BgCard are re-tinted at runtime by ThemeService. -->
+  <ResourceDictionary.ThemeDictionaries>
+    <ResourceDictionary x:Key="Light">
+      <SolidColorBrush x:Key="BgWindowBrush" Color="#F5F5F7" />
+      <SolidColorBrush x:Key="BgSidebarBrush" Color="#D9EBEBEF" />
+      <SolidColorBrush x:Key="BgSidebarSolidBrush" Color="#ECECF0" />
+      <SolidColorBrush x:Key="BgCardBrush" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="BgCardHoverBrush" Color="#FBFBFD" />
+      <SolidColorBrush x:Key="BgControlBrush" Color="#E8E8ED" />
+      <SolidColorBrush x:Key="BgControlHoverBrush" Color="#DCDCE2" />
+      <SolidColorBrush x:Key="BgSegmentSelectedBrush" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="BgInputBrush" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="BgImageBrush" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="BgPopupBrush" Color="#FCFCFD" />
+      <SolidColorBrush x:Key="TextPrimaryBrush" Color="#1D1D1F" />
+      <SolidColorBrush x:Key="TextSecondaryBrush" Color="#6E6E73" />
+      <SolidColorBrush x:Key="TextTertiaryBrush" Color="#A1A1A6" />
+      <SolidColorBrush x:Key="SeparatorBrush" Color="#E2E2E7" />
+      <SolidColorBrush x:Key="SidebarSelectionBrush" Color="#1A000000" />
+      <SolidColorBrush x:Key="SidebarHoverBrush" Color="#0D000000" />
+      <SolidColorBrush x:Key="SuccessBrush" Color="#1FA34A" />
+      <SolidColorBrush x:Key="SuccessSoftBrush" Color="#2228C840" />
+      <SolidColorBrush x:Key="DangerBrush" Color="#FF3B30" />
+      <SolidColorBrush x:Key="DangerSoftBrush" Color="#1FFF3B30" />
+      <SolidColorBrush x:Key="WarningBrush" Color="#FF9500" />
+      <SolidColorBrush x:Key="OverlayBrush" Color="#59000000" />
+      <SolidColorBrush x:Key="ToastBrush" Color="#E61D1D1F" />
+      <Color x:Key="PatternInk">#0C000000</Color>
+    </ResourceDictionary>
+    <ResourceDictionary x:Key="Dark">
+      <SolidColorBrush x:Key="BgWindowBrush" Color="#1C1C1E" />
+      <SolidColorBrush x:Key="BgSidebarBrush" Color="#CC262628" />
+      <SolidColorBrush x:Key="BgSidebarSolidBrush" Color="#262628" />
+      <SolidColorBrush x:Key="BgCardBrush" Color="#2A2A2D" />
+      <SolidColorBrush x:Key="BgCardHoverBrush" Color="#313135" />
+      <SolidColorBrush x:Key="BgControlBrush" Color="#3A3A3D" />
+      <SolidColorBrush x:Key="BgControlHoverBrush" Color="#47474B" />
+      <SolidColorBrush x:Key="BgSegmentSelectedBrush" Color="#636366" />
+      <SolidColorBrush x:Key="BgInputBrush" Color="#1F1F21" />
+      <SolidColorBrush x:Key="BgImageBrush" Color="#F2F2F4" />
+      <SolidColorBrush x:Key="BgPopupBrush" Color="#2C2C2F" />
+      <SolidColorBrush x:Key="TextPrimaryBrush" Color="#F5F5F7" />
+      <SolidColorBrush x:Key="TextSecondaryBrush" Color="#A1A1A6" />
+      <SolidColorBrush x:Key="TextTertiaryBrush" Color="#6E6E73" />
+      <SolidColorBrush x:Key="SeparatorBrush" Color="#3A3A3D" />
+      <SolidColorBrush x:Key="SidebarSelectionBrush" Color="#26FFFFFF" />
+      <SolidColorBrush x:Key="SidebarHoverBrush" Color="#12FFFFFF" />
+      <SolidColorBrush x:Key="SuccessBrush" Color="#32D74B" />
+      <SolidColorBrush x:Key="SuccessSoftBrush" Color="#2632D74B" />
+      <SolidColorBrush x:Key="DangerBrush" Color="#FF453A" />
+      <SolidColorBrush x:Key="DangerSoftBrush" Color="#26FF453A" />
+      <SolidColorBrush x:Key="WarningBrush" Color="#FF9F0A" />
+      <SolidColorBrush x:Key="OverlayBrush" Color="#8C000000" />
+      <SolidColorBrush x:Key="ToastBrush" Color="#F23A3A3D" />
+      <Color x:Key="PatternInk">#0DFFFFFF</Color>
+    </ResourceDictionary>
+  </ResourceDictionary.ThemeDictionaries>
+
+  <!-- Accent (replaced at runtime by ThemeService) -->
+  <Color x:Key="AccentColor">#FF375F</Color>
+  <SolidColorBrush x:Key="AccentBrush" Color="#FF375F" />
+  <SolidColorBrush x:Key="AccentSoftBrush" Color="#29FF375F" />
+  <SolidColorBrush x:Key="AccentHoverBrush" Color="#EB3358" />
+
+  <CornerRadius x:Key="ControlCornerRadius">8</CornerRadius>
+  <CornerRadius x:Key="OverlayCornerRadius">12</CornerRadius>
+
+  <!-- Line icons (24×24 grid, drawn with a stroke) -->
+  <StreamGeometry x:Key="IconPlus">M12,5 L12,19 M5,12 L19,12</StreamGeometry>
+  <StreamGeometry x:Key="IconSearch">M10.5,4 A6.5,6.5 0 1 1 10.49,4 Z M15.3,15.3 L20,20</StreamGeometry>
+  <StreamGeometry x:Key="IconRefresh">M20,12 A8,8 0 1 1 17.7,6.3 M20,3.5 L20,8 L15.5,8</StreamGeometry>
+  <StreamGeometry x:Key="IconBrush">M14.5,4.5 L19.5,9.5 L11,18 L6,13 Z M6,13 C3.5,13 3,16 3,20.5 C7.5,20.5 11,20 11,18</StreamGeometry>
+  <StreamGeometry x:Key="IconShare">M12,3.5 L12,15 M7.5,8 L12,3.5 L16.5,8 M5,11.5 L5,20.5 L19,20.5 L19,11.5</StreamGeometry>
+  <StreamGeometry x:Key="IconFolder">M3,6.5 C3,5.5 3.7,5 4.5,5 L9.5,5 L11.5,7 L19.5,7 C20.3,7 21,7.7 21,8.5 L21,18 C21,18.8 20.3,19.5 19.5,19.5 L4.5,19.5 C3.7,19.5 3,18.8 3,18 Z</StreamGeometry>
+  <StreamGeometry x:Key="IconFolderPlus">M3,6.5 C3,5.5 3.7,5 4.5,5 L9.5,5 L11.5,7 L19.5,7 C20.3,7 21,7.7 21,8.5 L21,18 C21,18.8 20.3,19.5 19.5,19.5 L4.5,19.5 C3.7,19.5 3,18.8 3,18 Z M12,10.5 L12,16 M9.25,13.25 L14.75,13.25</StreamGeometry>
+  <StreamGeometry x:Key="IconChevron">M9,4.5 L16.5,12 L9,19.5</StreamGeometry>
+  <StreamGeometry x:Key="IconChevronDown">M4.5,9 L12,16.5 L19.5,9</StreamGeometry>
+  <StreamGeometry x:Key="IconMore">M4,12 A1.7,1.7 0 1 1 7.4,12 A1.7,1.7 0 1 1 4,12 Z M10.3,12 A1.7,1.7 0 1 1 13.7,12 A1.7,1.7 0 1 1 10.3,12 Z M16.6,12 A1.7,1.7 0 1 1 20,12 A1.7,1.7 0 1 1 16.6,12 Z</StreamGeometry>
+  <StreamGeometry x:Key="IconX">M6,6 L18,18 M18,6 L6,18</StreamGeometry>
+  <StreamGeometry x:Key="IconCheck">M5,12.5 L10,17.5 L19.5,7</StreamGeometry>
+  <StreamGeometry x:Key="IconGear">M12,8.6 A3.4,3.4 0 1 1 11.99,8.6 Z M12,2.5 L12,5 M12,19 L12,21.5 M2.5,12 L5,12 M19,12 L21.5,12 M5.3,5.3 L7.05,7.05 M16.95,16.95 L18.7,18.7 M5.3,18.7 L7.05,16.95 M16.95,7.05 L18.7,5.3 M12,5 A7,7 0 1 1 11.99,5 Z</StreamGeometry>
+  <StreamGeometry x:Key="IconExternal">M13,4 L20,4 L20,11 M20,4 L11,13 M18,14 L18,19 C18,19.6 17.6,20 17,20 L5,20 C4.4,20 4,19.6 4,19 L4,7 C4,6.4 4.4,6 5,6 L10,6</StreamGeometry>
+  <StreamGeometry x:Key="IconTag">M3.5,12.5 L3.5,4.5 C3.5,4 4,3.5 4.5,3.5 L12.5,3.5 L20.5,11.5 L11.5,20.5 Z M8,8 L8.01,8</StreamGeometry>
+  <StreamGeometry x:Key="IconTruck">M2.5,6 L14,6 L14,16.5 L2.5,16.5 Z M14,9.5 L18,9.5 L21.5,13 L21.5,16.5 L14,16.5 M6.5,18.5 A1.8,1.8 0 1 1 6.49,18.5 M17.5,18.5 A1.8,1.8 0 1 1 17.49,18.5</StreamGeometry>
+  <StreamGeometry x:Key="IconList">M8.5,6 L20,6 M8.5,12 L20,12 M8.5,18 L20,18 M4,6 L4.01,6 M4,12 L4.01,12 M4,18 L4.01,18</StreamGeometry>
+  <StreamGeometry x:Key="IconGrid">M4,4 L10.5,4 L10.5,10.5 L4,10.5 Z M13.5,4 L20,4 L20,10.5 L13.5,10.5 Z M4,13.5 L10.5,13.5 L10.5,20 L4,20 Z M13.5,13.5 L20,13.5 L20,20 L13.5,20 Z</StreamGeometry>
+  <StreamGeometry x:Key="IconSort">M7,4 L7,20 M3.5,16.5 L7,20 L10.5,16.5 M17,20 L17,4 M13.5,7.5 L17,4 L20.5,7.5</StreamGeometry>
+  <StreamGeometry x:Key="IconHeart">M12,20 C5,15.5 2.5,11.5 3.5,8 C4.5,4.5 9,3.8 12,7.5 C15,3.8 19.5,4.5 20.5,8 C21.5,11.5 19,15.5 12,20 Z</StreamGeometry>
+  <StreamGeometry x:Key="IconNote">M5,3.5 L15,3.5 L19,7.5 L19,20.5 L5,20.5 Z M8.5,11 L15.5,11 M8.5,14.5 L15.5,14.5 M8.5,7.5 L12,7.5</StreamGeometry>
+  <StreamGeometry x:Key="IconTrash">M4,6.5 L20,6.5 M9.5,6.5 L9.5,4 L14.5,4 L14.5,6.5 M6,6.5 L7,20.5 L17,20.5 L18,6.5 M10,10.5 L10,16.5 M14,10.5 L14,16.5</StreamGeometry>
+  <StreamGeometry x:Key="IconArrowDown">M12,5 L12,19 M6,13 L12,19 L18,13</StreamGeometry>
+  <StreamGeometry x:Key="IconDice">M5,3.5 L19,3.5 C19.8,3.5 20.5,4.2 20.5,5 L20.5,19 C20.5,19.8 19.8,20.5 19,20.5 L5,20.5 C4.2,20.5 3.5,19.8 3.5,19 L3.5,5 C3.5,4.2 4.2,3.5 5,3.5 Z M8,8 L8.01,8 M16,8 L16.01,8 M12,12 L12.01,12 M8,16 L8.01,16 M16,16 L16.01,16</StreamGeometry>
+  <StreamGeometry x:Key="IconImport">M12,15 L12,3.5 M7.5,10.5 L12,15 L16.5,10.5 M5,15 L5,20.5 L19,20.5 L19,15</StreamGeometry>
+  <StreamGeometry x:Key="IconBox">M12,2.5 L20.5,7 L20.5,17 L12,21.5 L3.5,17 L3.5,7 Z M3.5,7 L12,11.5 L20.5,7 M12,11.5 L12,21.5</StreamGeometry>
+  <StreamGeometry x:Key="IconDoc">M6,3 L14,3 L19,8 L19,21 L6,21 Z M14,3 L14,8 L19,8</StreamGeometry>
+  <StreamGeometry x:Key="IconPhoto">M3.5,5 L20.5,5 L20.5,19 L3.5,19 Z M3.5,16 L9,11 L13,15 L16,12.5 L20.5,16.5 M15.5,8.5 L15.51,8.5</StreamGeometry>
+  <StreamGeometry x:Key="IconGlobe">M12,2.5 A9.5,9.5 0 1 1 11.99,2.5 Z M12,2.5 C8,6.5 8,17.5 12,21.5 C16,17.5 16,6.5 12,2.5 M2.5,12 L21.5,12</StreamGeometry>
+  <StreamGeometry x:Key="IconHash">M9.5,3.5 L7.5,20.5 M16.5,3.5 L14.5,20.5 M4.5,8.5 L20,8.5 M4,15.5 L19.5,15.5</StreamGeometry>
+  <StreamGeometry x:Key="IconTable">M3.5,4.5 L20.5,4.5 L20.5,19.5 L3.5,19.5 Z M3.5,9.5 L20.5,9.5 M3.5,14.5 L20.5,14.5 M9.5,4.5 L9.5,19.5</StreamGeometry>
+  <StreamGeometry x:Key="IconText">M5,5 L19,5 M12,5 L12,20 M8.5,20 L15.5,20</StreamGeometry>
+  <StreamGeometry x:Key="IconCopy">M8.5,8.5 L20,8.5 L20,20 L8.5,20 Z M15.5,8.5 L15.5,4 L4,4 L4,15.5 L8.5,15.5</StreamGeometry>
+  <StreamGeometry x:Key="IconPencil">M15.5,4.5 L19.5,8.5 L8.5,19.5 L4,20 L4.5,15.5 Z M13.5,6.5 L17.5,10.5</StreamGeometry>
+  <StreamGeometry x:Key="IconArrowUp">M12,19 L12,5 M6,11 L12,5 L18,11</StreamGeometry>
+  <StreamGeometry x:Key="IconTrophy">M7,3.5 L17,3.5 L17,9 A5,5 0 0 1 7,9 Z M12,14 L12,17.5 M8,20.5 L16,20.5 M9.5,17.5 L14.5,17.5 M7,5.5 L4,5.5 C4,8.5 5,10 7.3,10.5 M17,5.5 L20,5.5 C20,8.5 19,10 16.7,10.5</StreamGeometry>
+  <StreamGeometry x:Key="IconChart">M4,4 L4,20 L20,20 M7.5,15 L11,10.5 L14,13 L19,7</StreamGeometry>
+  <StreamGeometry x:Key="IconUngroup">M4,4 L11,4 L11,11 L4,11 Z M13,13 L20,13 L20,20 L13,20 Z</StreamGeometry>
+</ResourceDictionary>

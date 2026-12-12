@@ -1,0 +1,162 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PriceTracker.Wishlists.ViewModels"
+             xmlns:pc="using:PriceTracker.Controls"
+             x:Class="PriceTracker.Wishlists.Views.PriceInsightView"
+             x:DataType="vm:PriceInsightViewModel">
+
+  <UserControl.Styles>
+    <Style Selector="TextBlock.caps">
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="LetterSpacing" Value="0.6" />
+      <Setter Property="Foreground" Value="{DynamicResource TextTertiaryBrush}" />
+    </Style>
+    <Style Selector="TextBlock.big">
+      <Setter Property="FontSize" Value="20" />
+      <Setter Property="FontWeight" Value="Bold" />
+      <Setter Property="FontFeatures" Value="+tnum" />
+    </Style>
+    <Style Selector="TextBlock.num">
+      <Setter Property="FontSize" Value="14" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="FontFeatures" Value="+tnum" />
+    </Style>
+    <Style Selector="TextBlock.good">
+      <Setter Property="Foreground" Value="{DynamicResource GoodBrush}" />
+    </Style>
+    <Style Selector="Border.box">
+      <Setter Property="Background" Value="{DynamicResource BgCardBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource SeparatorBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="12" />
+      <Setter Property="Padding" Value="12" />
+    </Style>
+  </UserControl.Styles>
+
+  <Grid RowDefinitions="Auto,*" Background="{DynamicResource BgWindowBrush}">
+    <Grid ColumnDefinitions="*,Auto" Margin="20,18,12,6">
+      <TextBlock Text="PRICE HISTORY" Classes="section" VerticalAlignment="Center" />
+      <Button Grid.Column="1" Theme="{StaticResource GhostIconButton}" Command="{Binding CloseCommand}" ToolTip.Tip="Close (Esc)">
+        <Path Classes="icon primary" Data="{StaticResource IconX}" Width="13" Height="13" />
+      </Button>
+    </Grid>
+
+    <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+      <StackPanel Margin="20,4,20,24" Spacing="14">
+        <!-- Picture -->
+        <Border Background="{DynamicResource BgImageBrush}" CornerRadius="14" Height="168" ClipToBounds="True">
+          <Panel>
+            <Image Source="{Binding Image}" Stretch="Uniform" Margin="16" />
+            <Border Classes="dealBadge" IsVisible="{Binding IsDeal}" Margin="10" HorizontalAlignment="Left" VerticalAlignment="Top">
+              <TextBlock Text="{Binding DealBadge}" />
+            </Border>
+          </Panel>
+        </Border>
+
+        <StackPanel Spacing="3">
+          <TextBlock Text="{Binding Name}" FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap" />
+          <TextBlock Text="{Binding SubtitleText}" Classes="caption" TextWrapping="Wrap"
+                     Foreground="{DynamicResource TextSecondaryBrush}" />
+        </StackPanel>
+
+        <Border Background="{DynamicResource DealSoftBrush}" CornerRadius="10" Padding="12,9" IsVisible="{Binding IsDeal}">
+          <TextBlock Text="{Binding DealReasons}" TextWrapping="Wrap" Foreground="{DynamicResource DealBrush}" FontWeight="Medium" FontSize="12.5" />
+        </Border>
+
+        <!-- New / used -->
+        <Grid ColumnDefinitions="*,10,*">
+          <Border Classes="box">
+            <StackPanel Spacing="3">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <Ellipse Width="8" Height="8" Fill="{DynamicResource AccentBrush}" />
+                <TextBlock Text="{Binding NewCaption}" Classes="caps" />
+              </StackPanel>
+              <TextBlock Text="{Binding NewPriceText}" Classes="big" />
+              <TextBlock Text="{Binding NewShopText}" Classes="caption" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+          </Border>
+          <Border Grid.Column="2" Classes="box">
+            <StackPanel Spacing="3">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <Ellipse Width="8" Height="8" Fill="{DynamicResource KeyBrush}" />
+                <TextBlock Text="{Binding UsedCaption}" Classes="caps" />
+              </StackPanel>
+              <TextBlock Text="{Binding UsedPriceText}" Classes="big" />
+              <TextBlock Text="{Binding UsedLabelText}" Classes="caption" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+          </Border>
+        </Grid>
+        <TextBlock Text="{Binding EditedText}" Classes="caption" IsVisible="{Binding ShowsEdited}" Margin="0,-6,0,0" />
+
+        <!-- Usual / lowest / highest -->
+        <Grid ColumnDefinitions="1.7*,*,*">
+          <StackPanel Spacing="2"><TextBlock Text="{Binding UsualCaption}" Classes="caps" /><TextBlock Text="{Binding UsualText}" Classes="num" TextWrapping="Wrap" /></StackPanel>
+          <StackPanel Grid.Column="1" Spacing="2"><TextBlock Text="LOWEST" Classes="caps" /><TextBlock Text="{Binding LowestText}" Classes="num good" /></StackPanel>
+          <StackPanel Grid.Column="2" Spacing="2"><TextBlock Text="HIGHEST" Classes="caps" /><TextBlock Text="{Binding HighestText}" Classes="num" /></StackPanel>
+        </Grid>
+        <TextBlock Text="{Binding TrendText}" IsVisible="{Binding HasTrend}" FontSize="12" FontWeight="SemiBold"
+                   Classes.good="{Binding TrendDown}" Classes.caption="{Binding !TrendDown}" />
+
+        <!-- Chart -->
+        <StackPanel Spacing="6">
+          <TextBlock Text="{Binding ChartTitle}" Classes="caps" />
+          <pc:PriceChart Height="210" Points="{Binding History}" SeriesAName="{Binding NewSeriesName}" SeriesBName="{Binding UsedSeriesName}"
+                         SeriesABrush="{DynamicResource AccentBrush}" SeriesBBrush="{DynamicResource KeyBrush}"
+                         GridBrush="{DynamicResource ChartGrid}" LabelBrush="{DynamicResource TextSecondaryBrush}"
+                         TooltipBackground="{DynamicResource TooltipBg}" FontFamily="{DynamicResource AppFont}" />
+          <TextBlock Text="{Binding HistorySourceText}" Classes="caption" TextWrapping="Wrap" />
+        </StackPanel>
+
+        <!-- Versions of a folder -->
+        <StackPanel Spacing="4" IsVisible="{Binding HasMembers}">
+          <TextBlock Text="VERSIONS" Classes="caps" />
+          <ItemsControl ItemsSource="{Binding Members}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="vm:EntryViewModel">
+                <Button Theme="{StaticResource ResultButton}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                        Command="{Binding $parent[ItemsControl].((vm:PriceInsightViewModel)DataContext).SelectCommand}" CommandParameter="{Binding}">
+                  <Grid ColumnDefinitions="Auto,*,Auto">
+                    <Border Background="{DynamicResource BgImageBrush}" CornerRadius="6" Width="32" Height="32" Padding="2">
+                      <Image Source="{Binding Image}" Stretch="Uniform" />
+                    </Border>
+                    <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="12.5" Margin="10,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Grid.Column="2" Text="{Binding PriceText}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                  </Grid>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+
+        <!-- Links -->
+        <WrapPanel>
+          <Button Theme="{StaticResource ChipButton}" Command="{Binding OpenGeizhalsCommand}" IsVisible="{Binding IsGeizhals}" Margin="0,0,6,6">
+            <StackPanel Orientation="Horizontal" Spacing="5">
+              <TextBlock Text="Geizhals" FontSize="12" />
+              <Path Classes="icon tiny" Data="{StaticResource IconExternal}" />
+            </StackPanel>
+          </Button>
+          <Button Theme="{StaticResource ChipButton}" Command="{Binding OpenOffersCommand}" IsVisible="{Binding IsGeizhals}" Margin="0,0,6,6">
+            <StackPanel Orientation="Horizontal" Spacing="5">
+              <TextBlock Text="All offers" FontSize="12" />
+              <Path Classes="icon tiny" Data="{StaticResource IconExternal}" />
+            </StackPanel>
+          </Button>
+          <Button Theme="{StaticResource ChipButton}" Command="{Binding OpenUsedCommand}" IsVisible="{Binding HasUsed}" Margin="0,0,6,6">
+            <StackPanel Orientation="Horizontal" Spacing="5">
+              <TextBlock Text="Used offer" FontSize="12" />
+              <Path Classes="icon tiny" Data="{StaticResource IconExternal}" />
+            </StackPanel>
+          </Button>
+          <Button Theme="{StaticResource ChipButton}" Command="{Binding OpenShopCommand}" IsVisible="{Binding IsShopLink}" Margin="0,0,6,6">
+            <StackPanel Orientation="Horizontal" Spacing="5">
+              <TextBlock Text="Open shop" FontSize="12" />
+              <Path Classes="icon tiny" Data="{StaticResource IconExternal}" />
+            </StackPanel>
+          </Button>
+        </WrapPanel>
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

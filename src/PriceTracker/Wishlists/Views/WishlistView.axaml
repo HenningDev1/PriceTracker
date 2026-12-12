@@ -1,0 +1,556 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PriceTracker.Wishlists.ViewModels"
+             xmlns:c="using:PriceTracker.Wishlists.Controls"
+             x:Class="PriceTracker.Wishlists.Views.WishlistView"
+             x:DataType="vm:WishlistViewModel">
+
+  <UserControl.Resources>
+
+    <!-- ===================== "…" menu of a product -->
+    <MenuFlyout x:Key="ProductMenu" x:DataType="vm:EntryViewModel" Placement="BottomEdgeAlignedRight">
+      <MenuItem Header="Open cheapest shop" Command="{Binding OpenShopCommand}" />
+      <MenuItem Header="Open on Geizhals" Command="{Binding OpenGeizhalsCommand}" />
+      <MenuItem Header="Price history &amp; used offers" Command="{Binding ShowDetailsCommand}" />
+      <MenuItem Header="Refresh price" Command="{Binding RefreshCommand}" />
+      <MenuItem Header="Edit price &amp; shipping…" Command="{Binding EditPriceCommand}" />
+      <Separator />
+      <MenuItem Header="Priority">
+        <MenuItem Header="None" Command="{Binding SetPriorityCommand}" CommandParameter="0" />
+        <MenuItem Header="♥  Nice to have" Command="{Binding SetPriorityCommand}" CommandParameter="1" />
+        <MenuItem Header="♥♥  Really want" Command="{Binding SetPriorityCommand}" CommandParameter="2" />
+        <MenuItem Header="♥♥♥  Must have" Command="{Binding SetPriorityCommand}" CommandParameter="3" />
+      </MenuItem>
+      <MenuItem Header="Edit note…" Command="{Binding EditNoteCommand}" />
+      <MenuItem Header="Rename…" Command="{Binding RenameCommand}" />
+      <Separator />
+      <MenuItem Header="Move to folder" ItemsSource="{Binding FolderTargets}" IsVisible="{Binding HasFolderTargets}">
+        <MenuItem.ItemContainerTheme>
+          <ControlTheme TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}" x:DataType="vm:FolderTarget">
+            <Setter Property="Header" Value="{Binding Name}" />
+            <Setter Property="Command" Value="{Binding MoveCommand}" />
+          </ControlTheme>
+        </MenuItem.ItemContainerTheme>
+      </MenuItem>
+      <MenuItem Header="New folder with this item…" Command="{Binding NewFolderWithCommand}" IsVisible="{Binding !IsChild}" />
+      <MenuItem Header="Move out of folder" Command="{Binding MoveOutCommand}" IsVisible="{Binding IsChild}" />
+      <MenuItem Header="Move up" Command="{Binding MoveUpCommand}" />
+      <MenuItem Header="Move down" Command="{Binding MoveDownCommand}" />
+      <Separator />
+      <MenuItem Header="Remove" Command="{Binding RemoveCommand}" />
+    </MenuFlyout>
+
+    <!-- ===================== Menu on a rank number -->
+    <MenuFlyout x:Key="RankMenu" x:DataType="vm:EntryViewModel" Placement="BottomEdgeAlignedLeft">
+      <MenuItem Header="Move to #1" Command="{Binding MoveToTopCommand}" />
+      <MenuItem Header="Move up" Command="{Binding MoveUpCommand}" />
+      <MenuItem Header="Move down" Command="{Binding MoveDownCommand}" />
+      <MenuItem Header="Move to last place" Command="{Binding MoveToBottomCommand}" />
+    </MenuFlyout>
+
+    <!-- ===================== "…" menu of a folder -->
+    <MenuFlyout x:Key="FolderMenu" x:DataType="vm:EntryViewModel" Placement="BottomEdgeAlignedRight">
+      <MenuItem Header="Add a version…" Command="{Binding AddToFolderCommand}" />
+      <MenuItem Header="Open cheapest shop" Command="{Binding OpenShopCommand}" />
+      <MenuItem Header="Price history of all versions" Command="{Binding ShowDetailsCommand}" />
+      <MenuItem Header="Refresh prices" Command="{Binding RefreshCommand}" />
+      <Separator />
+      <MenuItem Header="Priority">
+        <MenuItem Header="None" Command="{Binding SetPriorityCommand}" CommandParameter="0" />
+        <MenuItem Header="♥  Nice to have" Command="{Binding SetPriorityCommand}" CommandParameter="1" />
+        <MenuItem Header="♥♥  Really want" Command="{Binding SetPriorityCommand}" CommandParameter="2" />
+        <MenuItem Header="♥♥♥  Must have" Command="{Binding SetPriorityCommand}" CommandParameter="3" />
+      </MenuItem>
+      <MenuItem Header="Edit note…" Command="{Binding EditNoteCommand}" />
+      <MenuItem Header="Rename…" Command="{Binding RenameCommand}" />
+      <MenuItem Header="Move up" Command="{Binding MoveUpCommand}" />
+      <MenuItem Header="Move down" Command="{Binding MoveDownCommand}" />
+      <Separator />
+      <MenuItem Header="Ungroup" Command="{Binding UngroupCommand}" />
+      <MenuItem Header="Delete folder…" Command="{Binding RemoveCommand}" />
+    </MenuFlyout>
+
+    <!-- ===================== One product row (top level and inside folders) -->
+    <DataTemplate x:Key="ProductRow" DataType="vm:EntryViewModel">
+      <Grid ColumnDefinitions="Auto,*,Auto,Auto" Classes="productRow">
+        <!-- Picture -->
+        <Button Theme="{StaticResource NameLink}" Command="{Binding ShowDetailsCommand}" IsVisible="{Binding Owner.ShowImages}"
+                Margin="0,0,14,0" VerticalAlignment="Center" ToolTip.Tip="Price history, used offers &amp; deals">
+          <Border Classes="thumb">
+            <Panel>
+              <Image Source="{Binding Image}" Stretch="Uniform" Margin="5" />
+              <Path Classes="icon muted" Data="{StaticResource IconTag}" IsVisible="{Binding Image, Converter={x:Static ObjectConverters.IsNull}}" Opacity="0.5" />
+            </Panel>
+          </Border>
+        </Button>
+
+        <!-- Name, shop, note -->
+        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3" ClipToBounds="True">
+          <WrapPanel>
+            <Button Theme="{StaticResource NameLink}" Command="{Binding OpenShopCommand}"
+                    ToolTip.Tip="{Binding ShopText, StringFormat='Open the cheapest offer: {0}'}">
+              <TextBlock Text="{Binding Name}" Classes="linkText" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
+            </Button>
+            <TextBlock Text="{Binding PriorityText}" Classes="hearts" IsVisible="{Binding HasPriority}" Margin="6,0,0,0" VerticalAlignment="Center" />
+          </WrapPanel>
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <TextBlock Text="{Binding ShopText}" Classes="caption" TextTrimming="CharacterEllipsis" MaxWidth="320"
+                       Foreground="{DynamicResource TextSecondaryBrush}" />
+            <TextBlock Text="·" Classes="caption tertiary" IsVisible="{Binding AvailabilityText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            <TextBlock Text="{Binding AvailabilityText}" Classes="caption" TextTrimming="CharacterEllipsis" MaxWidth="260" />
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsDeal}">
+            <Border Classes="dealBadge" ToolTip.Tip="{Binding DealReasons}">
+              <TextBlock Text="{Binding DealBadge}" />
+            </Border>
+          </StackPanel>
+          <TextBlock Text="{Binding Note}" Classes="note" TextWrapping="Wrap">
+            <TextBlock.IsVisible>
+              <MultiBinding Converter="{x:Static BoolConverters.And}">
+                <Binding Path="HasNote" />
+                <Binding Path="Owner.ShowNotes" />
+              </MultiBinding>
+            </TextBlock.IsVisible>
+          </TextBlock>
+        </StackPanel>
+
+        <!-- Price + shipping -->
+        <StackPanel Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="16,0,10,0" MinWidth="104">
+          <Border Classes="dropBadge" IsVisible="{Binding PriceDropped}" HorizontalAlignment="Right" Margin="0,0,0,3">
+            <TextBlock Text="New low" />
+          </Border>
+          <!-- Big number: total incl. shipping (just the price when shipping is hidden) -->
+          <Button Theme="{StaticResource NameLink}" Command="{Binding EditPriceCommand}" HorizontalAlignment="Right" ToolTip.Tip="Edit price &amp; shipping">
+            <Panel>
+              <TextBlock Text="{Binding TotalText}" Classes="price" IsVisible="{Binding Owner.ShowShipping}" />
+              <TextBlock Text="{Binding PriceText}" Classes="price" IsVisible="{Binding !Owner.ShowShipping}" />
+            </Panel>
+          </Button>
+          <!-- Small line: price + shipping -->
+          <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Right" IsVisible="{Binding Owner.ShowShipping}">
+            <Path Classes="icon tiny edited" Data="{StaticResource IconPencil}" IsVisible="{Binding IsAdjusted}" ToolTip.Tip="{Binding AdjustNote}" />
+            <Path Classes="icon tiny" Data="{StaticResource IconTruck}" IsVisible="{Binding HasPrice}"
+                  Classes.free="{Binding IsFreeShipping}" />
+            <TextBlock Text="{Binding BreakdownText}" Classes="caption shipping" Classes.free="{Binding IsFreeShipping}" />
+          </StackPanel>
+          <Button Theme="{StaticResource NameLink}" Command="{Binding ShowDetailsCommand}" IsVisible="{Binding HasUsed}" HorizontalAlignment="Right"
+                  ToolTip.Tip="Cheapest used / refurbished offer – click for the price history">
+            <TextBlock Text="{Binding UsedText}" Classes="caption used" />
+          </Button>
+          <Path Classes="icon tiny edited" Data="{StaticResource IconPencil}" HorizontalAlignment="Right" Margin="0,3,0,0" ToolTip.Tip="{Binding AdjustNote}">
+            <Path.IsVisible>
+              <MultiBinding Converter="{x:Static BoolConverters.And}">
+                <Binding Path="IsAdjusted" />
+                <Binding Path="!Owner.ShowShipping" />
+              </MultiBinding>
+            </Path.IsVisible>
+          </Path>
+          <ProgressBar Classes="slim" IsIndeterminate="True" IsVisible="{Binding IsRefreshing}" Width="60" HorizontalAlignment="Right" Margin="0,4,0,0" />
+        </StackPanel>
+
+        <!-- Actions -->
+        <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+          <Button Theme="{StaticResource GhostIconButton}" Command="{Binding ShowDetailsCommand}" ToolTip.Tip="Price history, used offers &amp; deals">
+            <Path Classes="icon primary" Data="{StaticResource IconChart}" Width="16" Height="16" />
+          </Button>
+          <Button Theme="{StaticResource ChipButton}" Command="{Binding OpenGeizhalsCommand}" ToolTip.Tip="Open the product on Geizhals (all offers)">
+            <StackPanel Orientation="Horizontal" Spacing="5">
+              <TextBlock Text="Geizhals" FontSize="12" />
+              <Path Classes="icon tiny" Data="{StaticResource IconExternal}" />
+            </StackPanel>
+          </Button>
+          <Button Theme="{StaticResource GhostIconButton}" ToolTip.Tip="More" Flyout="{StaticResource ProductMenu}">
+            <Path Classes="icon primary" Data="{StaticResource IconMore}" StrokeThickness="1" Fill="{DynamicResource TextPrimaryBrush}" />
+          </Button>
+        </StackPanel>
+      </Grid>
+    </DataTemplate>
+
+    <!-- ===================== Folder header -->
+    <DataTemplate x:Key="FolderHeader" DataType="vm:EntryViewModel">
+      <Grid ColumnDefinitions="Auto,*,Auto,Auto" Classes="productRow">
+        <!-- Stack of pictures -->
+        <Panel Width="64" Height="64" Margin="0,0,14,0" IsVisible="{Binding Owner.ShowImages}">
+          <Border Classes="thumb back2" />
+          <Border Classes="thumb back1" />
+          <Border Classes="thumb">
+            <Panel>
+              <Image Source="{Binding PreviewImage}" Stretch="Uniform" Margin="5" />
+              <Path Classes="icon" Data="{StaticResource IconFolder}" IsVisible="{Binding PreviewImage, Converter={x:Static ObjectConverters.IsNull}}" />
+            </Panel>
+          </Border>
+        </Panel>
+
+        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3" ClipToBounds="True">
+          <WrapPanel>
+            <Button Theme="{StaticResource NameLink}" Command="{Binding ToggleExpandedCommand}" ToolTip.Tip="Show all versions">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBlock Text="{Binding Name}" TextWrapping="Wrap" MaxLines="2" />
+                <Border Classes="countBadge" VerticalAlignment="Center"><TextBlock Text="{Binding FolderCountText}" /></Border>
+              </StackPanel>
+            </Button>
+            <TextBlock Text="{Binding PriorityText}" Classes="hearts" IsVisible="{Binding HasPriority}" Margin="6,0,0,0" VerticalAlignment="Center" />
+          </WrapPanel>
+          <TextBlock Text="{Binding ShopText, StringFormat='Cheapest: {0}'}" Classes="caption" TextTrimming="CharacterEllipsis" />
+          <WrapPanel>
+            <Border Classes="dealBadge" IsVisible="{Binding IsDeal}" ToolTip.Tip="{Binding DealReasons}" Margin="0,0,8,0">
+              <TextBlock Text="{Binding DealBadge}" />
+            </Border>
+            <TextBlock Text="{Binding UsedText}" Classes="caption used" IsVisible="{Binding HasUsed}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+          </WrapPanel>
+          <TextBlock Text="{Binding Note}" Classes="note" TextWrapping="Wrap">
+            <TextBlock.IsVisible>
+              <MultiBinding Converter="{x:Static BoolConverters.And}">
+                <Binding Path="HasNote" />
+                <Binding Path="Owner.ShowNotes" />
+              </MultiBinding>
+            </TextBlock.IsVisible>
+          </TextBlock>
+        </StackPanel>
+
+        <StackPanel Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="16,0,10,0" MinWidth="104">
+          <TextBlock Text="from" Classes="caption" HorizontalAlignment="Right" />
+          <TextBlock Text="{Binding TotalText}" Classes="price" HorizontalAlignment="Right" IsVisible="{Binding Owner.ShowShipping}" />
+          <TextBlock Text="{Binding PriceText}" Classes="price" HorizontalAlignment="Right" IsVisible="{Binding !Owner.ShowShipping}" />
+          <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Right" IsVisible="{Binding Owner.ShowShipping}">
+            <Path Classes="icon tiny edited" Data="{StaticResource IconPencil}" IsVisible="{Binding IsAdjusted}" ToolTip.Tip="{Binding AdjustNote}" />
+            <TextBlock Text="{Binding BreakdownText}" Classes="caption shipping" Classes.free="{Binding IsFreeShipping}" />
+          </StackPanel>
+        </StackPanel>
+
+        <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+          <Button Theme="{StaticResource GhostIconButton}" Command="{Binding ShowDetailsCommand}" ToolTip.Tip="Price history of all versions">
+            <Path Classes="icon primary" Data="{StaticResource IconChart}" Width="16" Height="16" />
+          </Button>
+          <Button Theme="{StaticResource GhostIconButton}" Command="{Binding ToggleExpandedCommand}" ToolTip.Tip="Open / close folder">
+            <Panel>
+              <Path Classes="icon primary chevron" Data="{StaticResource IconChevron}" IsVisible="{Binding !IsExpanded}" />
+              <Path Classes="icon primary chevron" Data="{StaticResource IconChevronDown}" IsVisible="{Binding IsExpanded}" />
+            </Panel>
+          </Button>
+          <Button Theme="{StaticResource GhostIconButton}" ToolTip.Tip="More" Flyout="{StaticResource FolderMenu}">
+            <Path Classes="icon primary" Data="{StaticResource IconMore}" StrokeThickness="1" Fill="{DynamicResource TextPrimaryBrush}" />
+          </Button>
+        </StackPanel>
+      </Grid>
+    </DataTemplate>
+
+    <!-- ===================== Grid card -->
+    <DataTemplate x:Key="GridCard" DataType="vm:EntryViewModel">
+      <Button Theme="{StaticResource ItemCardButton}" Width="214" Margin="0,0,14,14" Background="{DynamicResource BgCardBrush}"
+              Command="{Binding PrimaryActionCommand}" ToolTip.Tip="{Binding ShopText}">
+        <Panel>
+          <Border Background="{Binding Owner.CardBrush}" CornerRadius="18" Margin="-14" />
+          <StackPanel Spacing="4">
+            <Border Classes="gridThumb" IsVisible="{Binding Owner.ShowImages}">
+              <Panel>
+                <Image Source="{Binding PreviewImage}" Stretch="Uniform" Margin="12" />
+                <Path Classes="icon" Data="{StaticResource IconFolder}" Width="34" Height="34" IsVisible="{Binding PreviewImage, Converter={x:Static ObjectConverters.IsNull}}" />
+                <Border Classes="countBadge" IsVisible="{Binding IsFolder}" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="8">
+                  <TextBlock Text="{Binding FolderCountText}" />
+                </Border>
+                <Border Classes="rankHandle" IsVisible="{Binding ShowRank}" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="6"
+                        Classes.gold="{Binding IsGold}" Classes.silver="{Binding IsSilver}" Classes.bronze="{Binding IsBronze}"
+                        ToolTip.Tip="Click to move" FlyoutBase.AttachedFlyout="{StaticResource RankMenu}">
+                  <TextBlock Text="{Binding RankText}" />
+                </Border>
+                <Button Theme="{StaticResource GhostIconButton}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="4" Background="{DynamicResource BgCardBrush}"
+                        Flyout="{StaticResource ProductMenu}" IsVisible="{Binding IsProduct}" ToolTip.Tip="More">
+                  <Path Classes="icon primary" Data="{StaticResource IconMore}" StrokeThickness="1" Fill="{DynamicResource TextPrimaryBrush}" />
+                </Button>
+                <Button Theme="{StaticResource GhostIconButton}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="4" Background="{DynamicResource BgCardBrush}"
+                        Flyout="{StaticResource FolderMenu}" IsVisible="{Binding IsFolder}" ToolTip.Tip="More">
+                  <Path Classes="icon primary" Data="{StaticResource IconMore}" StrokeThickness="1" Fill="{DynamicResource TextPrimaryBrush}" />
+                </Button>
+              </Panel>
+            </Border>
+            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="13.5" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" Height="38" Margin="0,6,0,0" />
+            <StackPanel Orientation="Horizontal" Spacing="4">
+              <TextBlock Text="from" Classes="caption" IsVisible="{Binding IsFolder}" VerticalAlignment="Bottom" Margin="0,0,0,3" />
+              <TextBlock Text="{Binding TotalText}" Classes="price" IsVisible="{Binding Owner.ShowShipping}" />
+              <TextBlock Text="{Binding PriceText}" Classes="price" IsVisible="{Binding !Owner.ShowShipping}" />
+              <TextBlock Text="{Binding PriorityText}" Classes="hearts" Margin="6,0,0,0" VerticalAlignment="Center" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="4" IsVisible="{Binding Owner.ShowShipping}">
+              <Path Classes="icon tiny edited" Data="{StaticResource IconPencil}" IsVisible="{Binding IsAdjusted}" ToolTip.Tip="{Binding AdjustNote}" />
+              <TextBlock Text="{Binding BreakdownText}" Classes="caption shipping" Classes.free="{Binding IsFreeShipping}" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+            <TextBlock Text="{Binding ShopText}" Classes="caption tertiary" TextTrimming="CharacterEllipsis" />
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <Border Classes="dealBadge" IsVisible="{Binding IsDeal}" ToolTip.Tip="{Binding DealReasons}">
+                <TextBlock Text="{Binding DealBadge}" />
+              </Border>
+              <TextBlock Text="{Binding UsedText}" Classes="caption used" IsVisible="{Binding HasUsed}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+            <ProgressBar Classes="slim" IsIndeterminate="True" IsVisible="{Binding IsRefreshing}" Margin="0,4,0,0" />
+          </StackPanel>
+        </Panel>
+      </Button>
+    </DataTemplate>
+  </UserControl.Resources>
+
+  <Panel>
+    <!-- Faint list pattern behind everything -->
+    <c:PatternLayer Pattern="{Binding Pattern}" Ink="{DynamicResource PatternInk}" Spacing="26" Opacity="0.5" />
+
+    <ScrollViewer Name="Scroller" HorizontalScrollBarVisibility="Disabled">
+      <StackPanel Margin="32,40,32,40" MaxWidth="1100">
+
+        <!-- ===================== Cover -->
+        <Border Classes="cover" Background="{Binding Cover.Brush}">
+          <Panel>
+            <c:PatternLayer Pattern="{Binding Pattern}" Ink="#38FFFFFF" />
+            <Grid ColumnDefinitions="Auto,*,Auto" Margin="28,24">
+              <Border Classes="coverIcon" VerticalAlignment="Center">
+                <Path Classes="icon white" Data="{Binding Icon.Geometry}" Width="36" Height="36" StrokeThickness="2" />
+              </Border>
+              <StackPanel Grid.Column="1" Margin="22,0,12,0" VerticalAlignment="Center" Spacing="2">
+                <TextBlock Text="{Binding Name}" Classes="coverTitle" FontFamily="{Binding TitleFont}" FontWeight="{Binding TitleWeight}" TextTrimming="CharacterEllipsis" />
+                <TextBlock Text="{Binding Description}" IsVisible="{Binding HasDescription}" Foreground="#F2FFFFFF" FontSize="14" TextWrapping="Wrap" MaxLines="2" />
+                <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,10,0,0">
+                  <Border Classes="coverPill">
+                    <TextBlock Text="{Binding Summary}" FontWeight="SemiBold" />
+                  </Border>
+                  <TextBlock Text="{Binding UpdatedText}" Foreground="#E6FFFFFF" FontSize="12" VerticalAlignment="Center" />
+                </StackPanel>
+              </StackPanel>
+              <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Top">
+                <Button Theme="{StaticResource CoverButton}" Command="{Binding Main.DecorateCommand}" CommandParameter="{Binding}" ToolTip.Tip="Personalize this wishlist">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Path Classes="icon white" Data="{StaticResource IconBrush}" Width="15" Height="15" />
+                    <TextBlock Text="Decorate" />
+                  </StackPanel>
+                </Button>
+                <Button Theme="{StaticResource CoverButton}" Command="{Binding Main.ExportCommand}" CommandParameter="{Binding}" ToolTip.Tip="Export as PDF, image, web page, text …">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Path Classes="icon white" Data="{StaticResource IconShare}" Width="15" Height="15" />
+                    <TextBlock Text="Export" />
+                  </StackPanel>
+                </Button>
+              </StackPanel>
+            </Grid>
+          </Panel>
+        </Border>
+
+        <!-- ===================== Toolbar: add + actions -->
+        <Grid ColumnDefinitions="*,Auto" Margin="0,18,0,0">
+          <Panel>
+            <Border Classes="searchField" Name="SearchField">
+              <Grid ColumnDefinitions="Auto,*,Auto">
+                <Path Classes="icon" Data="{StaticResource IconPlus}" Margin="14,0,0,0" Width="16" Height="16" StrokeThickness="2.2" />
+                <TextBox Grid.Column="1" Name="SearchBox" Classes="search" Text="{Binding Search.Query}"
+                         Watermark="{Binding Search.Placeholder}" />
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" Margin="0,0,8,0">
+                  <ProgressBar Classes="slim" IsIndeterminate="True" Width="40" IsVisible="{Binding Search.IsBusy}" VerticalAlignment="Center" />
+                  <Border Classes="targetChip" IsVisible="{Binding Search.HasTarget}">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <Path Classes="icon" Data="{StaticResource IconFolder}" Width="13" Height="13" />
+                      <TextBlock Text="{Binding Search.Target.Name, FallbackValue=''}" MaxWidth="160" TextTrimming="CharacterEllipsis" />
+                      <Button Theme="{StaticResource TinyIconButton}" Command="{Binding Search.ClearTargetCommand}" ToolTip.Tip="Add to the list instead">
+                        <Path Classes="icon" Data="{StaticResource IconX}" Width="9" Height="9" StrokeThickness="2.4" />
+                      </Button>
+                    </StackPanel>
+                  </Border>
+                </StackPanel>
+              </Grid>
+            </Border>
+
+            <!-- Search results -->
+            <Popup Name="ResultsPopup" PlacementTarget="{Binding #SearchField}" Placement="BottomEdgeAlignedLeft" VerticalOffset="6"
+                   IsOpen="{Binding Search.IsOpen, Mode=TwoWay}" IsLightDismissEnabled="True" ShouldUseOverlayLayer="True" OverlayDismissEventPassThrough="True"
+                   Width="{Binding #SearchField.Bounds.Width}">
+              <Border Classes="popup">
+                <StackPanel>
+                  <TextBlock Text="{Binding Search.Message}" IsVisible="{Binding Search.Message, Converter={x:Static ObjectConverters.IsNotNull}}"
+                             Classes="body secondary" Margin="16,14" />
+                  <TextBlock Text="{Binding Search.BusyText}" Classes="body secondary" Margin="16,14">
+                    <TextBlock.IsVisible>
+                      <MultiBinding Converter="{x:Static BoolConverters.And}">
+                        <Binding Path="Search.IsBusy" />
+                        <Binding Path="!Search.Results.Count" />
+                      </MultiBinding>
+                    </TextBlock.IsVisible>
+                  </TextBlock>
+                  <ItemsControl ItemsSource="{Binding Search.Results}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate DataType="vm:SearchResultViewModel">
+                        <Button Theme="{StaticResource ResultButton}" Command="{Binding AddCommand}" Classes.highlighted="{Binding IsHighlighted}">
+                          <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+                            <Border Classes="thumb small" Margin="0,0,12,0">
+                              <Image Source="{Binding Image}" Stretch="Uniform" Margin="3" />
+                            </Border>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+                              <!-- A grid (not a horizontal StackPanel) so long names get trimmed instead of running into the price -->
+                              <Grid ColumnDefinitions="Auto,*">
+                                <Border Classes="countBadge" IsVisible="{Binding IsVariant}" Margin="0,0,6,0"><TextBlock Text="Versions" /></Border>
+                                <Border Classes="countBadge" IsVisible="{Binding IsLink}" Margin="0,0,6,0"><TextBlock Text="{Binding ShopBadge}" /></Border>
+                                <TextBlock Grid.Column="1" Text="{Binding Name}" FontWeight="Medium" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}" />
+                              </Grid>
+                              <TextBlock Text="{Binding DetailText}" Classes="caption" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                            <Panel Grid.Column="2" Margin="20,0,14,0" VerticalAlignment="Center">
+                              <TextBlock Text="{Binding PriceText}" FontWeight="Bold" FontSize="14" />
+                              <ProgressBar Classes="slim" IsIndeterminate="True" Width="36" IsVisible="{Binding IsLoadingPrice}" />
+                            </Panel>
+                            <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                              <Button Theme="{StaticResource ChipButton}" Content="Cheapest only" Command="{Binding AddCommand}" IsVisible="{Binding IsVariant}"
+                                      ToolTip.Tip="Add just the cheapest version" />
+                              <Button Theme="{StaticResource SmallPrimaryButton}" Command="{Binding AddFolderCommand}" IsVisible="{Binding CanAddAsFolder}"
+                                      ToolTip.Tip="Add a folder with every version">
+                                <StackPanel Orientation="Horizontal" Spacing="5">
+                                  <Path Classes="icon white" Data="{StaticResource IconFolderPlus}" Width="13" Height="13" />
+                                  <TextBlock Text="Add folder" />
+                                </StackPanel>
+                              </Button>
+                              <Button Theme="{StaticResource SmallPrimaryButton}" Command="{Binding AddCommand}" IsVisible="{Binding !IsVariant}">
+                                <StackPanel Orientation="Horizontal" Spacing="5">
+                                  <Path Classes="icon white" Data="{StaticResource IconPlus}" Width="12" Height="12" StrokeThickness="2.4" />
+                                  <TextBlock Text="Add" />
+                                </StackPanel>
+                              </Button>
+                            </StackPanel>
+                          </Grid>
+                        </Button>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <TextBlock Text="Prices from Geizhals · paste a link from any shop · ↑↓ to choose, Enter to add" Classes="caption tertiary" Margin="16,6,16,10" />
+                </StackPanel>
+              </Border>
+            </Popup>
+          </Panel>
+
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" Margin="12,0,0,0">
+            <Button Theme="{StaticResource ToolbarButton}" Command="{Binding Main.RefreshAllCommand}" ToolTip.Tip="Refresh all prices (F5)">
+              <StackPanel Orientation="Horizontal" Spacing="7">
+                <Path Classes="icon primary spin" Data="{StaticResource IconRefresh}" Classes.spinning="{Binding Main.IsRefreshingAll}" />
+                <TextBlock Text="Refresh" />
+              </StackPanel>
+            </Button>
+            <Button Theme="{StaticResource ToolbarButton}" Command="{Binding NewFolderCommand}" ToolTip.Tip="New folder for versions of one product">
+              <Path Classes="icon primary" Data="{StaticResource IconFolderPlus}" />
+            </Button>
+            <Button Theme="{StaticResource ToolbarButton}" ToolTip.Tip="Sort">
+              <Path Classes="icon primary" Data="{StaticResource IconSort}" />
+              <Button.Flyout>
+                <MenuFlyout Placement="BottomEdgeAlignedRight">
+                  <MenuItem Header="Price: low to high" Command="{Binding SortCommand}" CommandParameter="Price" />
+                  <MenuItem Header="Price: high to low" Command="{Binding SortCommand}" CommandParameter="PriceDesc" />
+                  <MenuItem Header="Priority" Command="{Binding SortCommand}" CommandParameter="Priority" />
+                  <MenuItem Header="Name" Command="{Binding SortCommand}" CommandParameter="Name" />
+                  <MenuItem Header="Recently added" Command="{Binding SortCommand}" CommandParameter="Added" />
+                </MenuFlyout>
+              </Button.Flyout>
+            </Button>
+            <Button Theme="{StaticResource ToolbarButton}" Command="{Binding ToggleRankingCommand}" Classes.active="{Binding IsRanked}"
+                    ToolTip.Tip="Ranking: number your items and drag them into order">
+              <Path Classes="icon primary" Data="{StaticResource IconTrophy}" />
+            </Button>
+            <Border Classes="segments" VerticalAlignment="Center">
+              <StackPanel Orientation="Horizontal">
+                <RadioButton Theme="{StaticResource Segment}" GroupName="layout" IsChecked="{Binding IsList, Mode=OneWay}" Click="OnListLayout" ToolTip.Tip="List" Padding="10,7">
+                  <Path Classes="icon primary" Data="{StaticResource IconList}" Width="15" Height="15" />
+                </RadioButton>
+                <RadioButton Theme="{StaticResource Segment}" GroupName="layout" IsChecked="{Binding IsGrid, Mode=OneWay}" Click="OnGridLayout" ToolTip.Tip="Grid" Padding="10,7">
+                  <Path Classes="icon primary" Data="{StaticResource IconGrid}" Width="15" Height="15" />
+                </RadioButton>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </Grid>
+
+        <!-- ===================== Items: list -->
+        <ItemsControl Name="ListItems" ItemsSource="{Binding Entries}" IsVisible="{Binding IsList}" Margin="0,16,0,0">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="vm:EntryViewModel">
+              <Border Classes="itemCard" Classes.dragging="{Binding IsDragging}" Margin="0,0,0,10">
+                <Panel>
+                  <Border Background="{Binding Owner.CardBrush}" CornerRadius="16" Margin="-16,-12" />
+                  <Grid ColumnDefinitions="Auto,*">
+                  <!-- Rank (optional): drag to reorder, click for a menu -->
+                  <Border Classes="rankHandle" IsVisible="{Binding ShowRank}" VerticalAlignment="Top" Margin="0,16,14,0"
+                          Classes.gold="{Binding IsGold}" Classes.silver="{Binding IsSilver}" Classes.bronze="{Binding IsBronze}"
+                          ToolTip.Tip="Drag to change the ranking · click for options"
+                          FlyoutBase.AttachedFlyout="{StaticResource RankMenu}">
+                    <TextBlock Text="{Binding RankText}" />
+                  </Border>
+                  <Panel Grid.Column="1">
+                  <!-- Product -->
+                  <ContentControl Content="{Binding}" ContentTemplate="{StaticResource ProductRow}" IsVisible="{Binding IsProduct}" />
+                  <!-- Folder -->
+                  <StackPanel IsVisible="{Binding IsFolder}">
+                    <ContentControl Content="{Binding}" ContentTemplate="{StaticResource FolderHeader}" />
+                    <StackPanel IsVisible="{Binding IsExpanded}" Margin="0,12,0,0">
+                      <Border Classes="separator" />
+                      <ItemsControl ItemsSource="{Binding Children}" Margin="26,4,0,0">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate DataType="vm:EntryViewModel">
+                            <Border Classes="childRow">
+                              <ContentControl Content="{Binding}" ContentTemplate="{StaticResource ProductRow}" Classes="child" />
+                            </Border>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                      <Button Theme="{StaticResource PlainButton}" Command="{Binding AddToFolderCommand}" HorizontalAlignment="Left" Margin="18,6,0,0">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                          <Path Classes="icon" Data="{StaticResource IconPlus}" Width="13" Height="13" StrokeThickness="2.2" />
+                          <TextBlock Text="Add a version" />
+                        </StackPanel>
+                      </Button>
+                    </StackPanel>
+                  </StackPanel>
+                  </Panel>
+                  </Grid>
+                </Panel>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <!-- ===================== Items: grid -->
+        <StackPanel IsVisible="{Binding IsGrid}" Margin="0,16,0,0">
+          <ItemsControl ItemsSource="{Binding Entries}" ItemTemplate="{StaticResource GridCard}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+          </ItemsControl>
+          <!-- Expanded folders show their versions below the grid -->
+          <ItemsControl ItemsSource="{Binding Entries}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="vm:EntryViewModel">
+                <StackPanel Margin="0,8,0,0">
+                  <StackPanel.IsVisible>
+                    <MultiBinding Converter="{x:Static BoolConverters.And}">
+                      <Binding Path="IsFolder" />
+                      <Binding Path="IsExpanded" />
+                    </MultiBinding>
+                  </StackPanel.IsVisible>
+                  <Grid ColumnDefinitions="Auto,*,Auto" Margin="2,0,0,10">
+                    <Path Classes="icon" Data="{StaticResource IconFolder}" />
+                    <TextBlock Grid.Column="1" Text="{Binding Name}" Classes="headline" Margin="8,0" VerticalAlignment="Center" />
+                    <Button Grid.Column="2" Theme="{StaticResource PlainButton}" Content="Close" Command="{Binding ToggleExpandedCommand}" />
+                  </Grid>
+                  <ItemsControl ItemsSource="{Binding Children}" ItemTemplate="{StaticResource GridCard}">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                  </ItemsControl>
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+
+        <!-- ===================== Empty state -->
+        <StackPanel IsVisible="{Binding IsEmpty}" HorizontalAlignment="Center" Margin="0,60,0,0" Spacing="10">
+          <Border Width="84" Height="84" CornerRadius="24" Background="{Binding Cover.Brush}" HorizontalAlignment="Center">
+            <Path Classes="icon white" Data="{Binding Icon.Geometry}" Width="40" Height="40" StrokeThickness="2" />
+          </Border>
+          <TextBlock Text="Your wishlist is empty" Classes="title" HorizontalAlignment="Center" Margin="0,8,0,0" />
+          <TextBlock Text="Type a product name above – e.g. “RTX 5070” or “AirPods Pro” – and add it with its Geizhals price."
+                     Classes="body secondary" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="420" />
+        </StackPanel>
+      </StackPanel>
+    </ScrollViewer>
+  </Panel>
+</UserControl>

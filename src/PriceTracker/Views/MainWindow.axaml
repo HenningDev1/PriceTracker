@@ -2,6 +2,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:PriceTracker.ViewModels"
         xmlns:v="using:PriceTracker.Views"
+        xmlns:wv="using:PriceTracker.Wishlists.Views"
         x:Class="PriceTracker.Views.MainWindow"
         x:DataType="vm:MainViewModel"
         Title="Price Tracker"
@@ -15,7 +16,7 @@
 
   <Window.DataTemplates>
     <DataTemplate DataType="vm:GamesPageViewModel"><v:GamesView /></DataTemplate>
-    <DataTemplate DataType="vm:ItemsPageViewModel"><v:ItemsView /></DataTemplate>
+    <DataTemplate DataType="vm:WishlistsPageViewModel"><wv:WishlistsView DataContext="{Binding Hub}" /></DataTemplate>
     <DataTemplate DataType="vm:DealsPageViewModel"><v:DealsView /></DataTemplate>
     <DataTemplate DataType="vm:SettingsPageViewModel"><v:SettingsView /></DataTemplate>
   </Window.DataTemplates>
@@ -52,10 +53,11 @@
   </Window.Styles>
 
   <Border Name="Root" ClipToBounds="True" Background="{DynamicResource WindowBg}">
+   <LayoutTransformControl Name="ScaleHost">
     <Grid ColumnDefinitions="232,*">
 
       <!-- ───────── Sidebar ───────── -->
-      <Border Grid.Column="0" Background="{DynamicResource SidebarBg}"
+      <Border Name="Sidebar" Grid.Column="0" Background="{DynamicResource SidebarBg}"
               BorderBrush="{DynamicResource Separator}" BorderThickness="0,0,1,0">
         <DockPanel>
           <!-- Title bar area with traffic lights (drag to move) -->
@@ -82,7 +84,7 @@
             <Image Source="/Assets/app-256.png" Width="34" Height="34" />
             <StackPanel VerticalAlignment="Center">
               <TextBlock Text="Price Tracker" FontWeight="Bold" FontSize="{DynamicResource FontL}" />
-              <TextBlock Text="Games · Keys · Hardware" Classes="sub xs" />
+              <TextBlock Text="Games · Keys · Wishlists" Classes="sub xs" />
             </StackPanel>
           </StackPanel>
 
@@ -124,7 +126,7 @@
       </Border>
 
       <!-- ───────── Content ───────── -->
-      <Panel Grid.Column="1">
+      <Panel Grid.Column="1" Background="{DynamicResource WindowBg}">
         <TransitioningContentControl Content="{Binding Current}">
           <TransitioningContentControl.PageTransition>
             <CrossFade Duration="0:0:0.12" />
@@ -132,5 +134,6 @@
         </TransitioningContentControl>
       </Panel>
     </Grid>
+   </LayoutTransformControl>
   </Border>
 </Window>

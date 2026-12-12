@@ -12,8 +12,12 @@ internal static class Program
         using var mutex = new Mutex(true, "HenningDev.PriceTracker.SingleInstance", out bool isNew);
         if (!isNew && !screenshot)
         {
-            Services.SingleInstance.ActivateExisting();
-            return;
+            if (!Services.SingleInstance.ReplaceOlderVersion())
+            {
+                Services.SingleInstance.ActivateExisting();
+                return;
+            }
+            try { mutex.WaitOne(5000); } catch (AbandonedMutexException) { /* the old copy was closed: it's ours now */ }
         }
         BuildAvaloniaApp().StartWithClassicDesktopLifetime(args, Avalonia.Controls.ShutdownMode.OnMainWindowClose);
     }

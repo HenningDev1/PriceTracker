@@ -114,4 +114,42 @@ public static class GgDealsService
         catch { /* format changed â€“ own history still works */ }
         return result;
     }
+
+    public sealed record KeyOffer(string Title, string Shop, decimal Price, string? Url)
+    {
+        /// "Steam Gift": the seller sends the game as a gift from their own account – riskier than a key.
+        public bool IsGift => System.Text.RegularExpressions.Regex.IsMatch(Title, @"\bgifts?\b", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+    }
+
+    /// Every key-shop offer on a GG.deals game page (title says "Steam Gift" / "Steam CD Key" / …).
+    private const string OffersScript = """
+        (() => {
+          const out = [];
+          for (const r of document.querySelectorAll('#keyshops [data-shop-name]')) {
+            const title = r.querySelector('.game-info-title')?.textContent?.trim() || '';
+            const priceEl = r.querySelector('.price-inner-wrapper .price, .price-inner .price, span.price');
+            const m = (priceEl?.textContent || '').match(/[\d.]+,\d{2}|\d+(?:\.\d{2})?/);
+            if (!m) continue;
+            const link = r.querySelector('a.shop-link, a.game-info-title');
+            out.push({ t: title, s: r.dataset.shopName || '', p: m[0], u: link ? link.href : null });
+          }
+          return JSON.stringify(out);
+        })()
+        """;
+
+    /// One page load: the key-shop offers, plus the long-term chart when asked for.
+    public static async Task<(List<KeyOffer> Offers, List<PriceTracker.Models.PricePoint>? History)> GetPageAsync(string pageUrl, bool includeHistory, CancellationToken ct = default)
+    {
+        string? main, hist = null;
+        if (includeHistory) (main, hist) = await BrowserFetcher.Instance.RunWithFollowUpAsync(pageUrl, OffersScript, HistoryExpression, ct);
+        else main = await BrowserFetcher.Instance.RunAsync(pageUrl, OffersScript, ct);
+        var offers = new List<KeyOffer>();
+        if (main != null)
+            foreach (var n in JsonNode.Parse(main)?.AsArray() ?? new JsonArray())
+            {
+                var price = Http.ParsePrice((string?)n?["p"]);
+                if (price is > 0) offers.Add(new KeyOffer((string?)n!["t"] ?? "", (string?)n["s"] ?? "", price.Value, (string?)n["u"]));
+            }
+        return (offers, hist == null ? null : ParseHistory(hist));
+    }
 }

@@ -80,6 +80,34 @@
           </Grid>
           <Grid ColumnDefinitions="250,*" Margin="0,10">
             <StackPanel VerticalAlignment="Center">
+              <TextBlock Text="Custom colour" FontWeight="Medium" />
+              <TextBlock Text="Any colour as #RRGGBB" Classes="sub xs" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+              <Ellipse Width="22" Height="22" Fill="{Binding CustomAccentBrush}" VerticalAlignment="Center" />
+              <TextBox Text="{Binding CustomAccent}" Width="120" Watermark="#10B981" />
+              <Button Content="Use" Command="{Binding UseCustomAccentCommand}" IsVisible="{Binding !IsCustomAccent}" />
+              <TextBlock Text="In use" Classes="sub" VerticalAlignment="Center" IsVisible="{Binding IsCustomAccent}" />
+            </StackPanel>
+          </Grid>
+          <Grid ColumnDefinitions="250,*" Margin="0,10">
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Text="Background tint" FontWeight="Medium" />
+              <TextBlock Text="{Binding Tint.Name}" Classes="sub xs" />
+            </StackPanel>
+            <ListBox Grid.Column="1" Classes="swatches" ItemsSource="{Binding Tints}" SelectedItem="{Binding Tint}">
+              <ListBox.ItemsPanel>
+                <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+              </ListBox.ItemsPanel>
+              <ListBox.ItemTemplate>
+                <DataTemplate DataType="s:TintOption">
+                  <Ellipse Width="22" Height="22" Fill="{Binding Brush}" ToolTip.Tip="{Binding Name}" />
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </Grid>
+          <Grid ColumnDefinitions="250,*" Margin="0,10">
+            <StackPanel VerticalAlignment="Center">
               <TextBlock Text="Font" FontWeight="Medium" />
               <TextBlock Text="Inter is bundled with the app" Classes="sub xs" />
             </StackPanel>
@@ -98,6 +126,21 @@
             </StackPanel>
             <Slider Grid.Column="1" Minimum="0.85" Maximum="1.25" TickFrequency="0.05" IsSnapToTickEnabled="True"
                     Value="{Binding FontScale}" Width="280" HorizontalAlignment="Left" />
+          </Grid>
+          <Grid ColumnDefinitions="250,*" Margin="0,10">
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Text="Zoom" FontWeight="Medium" />
+              <TextBlock Text="{Binding UiScaleText, StringFormat='Whole window at {0}'}" Classes="sub xs" />
+            </StackPanel>
+            <Slider Grid.Column="1" Minimum="0.8" Maximum="1.4" TickFrequency="0.05" IsSnapToTickEnabled="True"
+                    Value="{Binding UiScale}" Width="280" HorizontalAlignment="Left" />
+          </Grid>
+          <Grid ColumnDefinitions="250,*" Margin="0,10">
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Text="Translucent sidebar" FontWeight="Medium" />
+              <TextBlock Text="Lets the desktop shine through (Windows 11)" Classes="sub xs" />
+            </StackPanel>
+            <ToggleSwitch Grid.Column="1" IsChecked="{Binding TranslucentSidebar}" OnContent="" OffContent="" />
           </Grid>
         </StackPanel>
       </Border>
@@ -133,6 +176,13 @@
           </Grid>
           <Grid ColumnDefinitions="250,*" Margin="0,10">
             <StackPanel VerticalAlignment="Center">
+              <TextBlock Text="Skip Steam gifts" FontWeight="Medium" />
+              <TextBlock Text="Only real keys count – no sellers who gift the game to your account (reads GG.deals' offer list)" Classes="sub xs" TextWrapping="Wrap" Margin="0,0,16,0" />
+            </StackPanel>
+            <ToggleSwitch Grid.Column="1" IsChecked="{Binding SkipSteamGifts}" OnContent="" OffContent="" />
+          </Grid>
+          <Grid ColumnDefinitions="250,*" Margin="0,10">
+            <StackPanel VerticalAlignment="Center">
               <TextBlock Text="GG.deals API key" FontWeight="Medium" />
               <TextBlock Text="Recommended – key prices and real all-time lows (free for personal use)" Classes="sub xs" TextWrapping="Wrap" Margin="0,0,16,0" />
             </StackPanel>
@@ -157,7 +207,7 @@
       <!-- Items -->
       <Border Classes="card" Padding="20,10">
         <StackPanel>
-          <Grid ColumnDefinitions="250,*" Margin="0,10"><TextBlock Text="Item prices" Classes="h3" /></Grid>
+          <Grid ColumnDefinitions="250,*" Margin="0,10"><TextBlock Text="Wishlist prices" Classes="h3" /></Grid>
           <Border Classes="sep" />
           <Grid ColumnDefinitions="250,*" Margin="0,10">
             <StackPanel VerticalAlignment="Center">
@@ -168,8 +218,36 @@
           </Grid>
           <Grid ColumnDefinitions="250,*" Margin="0,10">
             <StackPanel VerticalAlignment="Center">
+              <TextBlock Text="Shops from" FontWeight="Medium" />
+              <TextBlock Text="Only offers from shops in these countries" Classes="sub xs" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="16">
+              <CheckBox Content="Germany" IsChecked="{Binding ShopsDe}" />
+              <CheckBox Content="Austria" IsChecked="{Binding ShopsAt}" />
+              <CheckBox Content="Rest of the EU" IsChecked="{Binding ShopsEu}" />
+            </StackPanel>
+          </Grid>
+          <Grid ColumnDefinitions="250,*" Margin="0,10">
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Text="Cheapest offer includes shipping" FontWeight="Medium" />
+              <TextBlock Text="Compare price + shipping instead of the price alone" Classes="sub xs" TextWrapping="Wrap" Margin="0,0,16,0" />
+            </StackPanel>
+            <ToggleSwitch Grid.Column="1" IsChecked="{Binding CheapestIncludesShipping}" OnContent="" OffContent="" />
+          </Grid>
+          <Grid ColumnDefinitions="250,*" Margin="0,10">
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Text="Refresh when the app starts" FontWeight="Medium" />
+              <TextBlock Text="Every wishlist price, right after opening" Classes="sub xs" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12">
+              <ToggleSwitch IsChecked="{Binding RefreshOnStartup}" OnContent="" OffContent="" />
+              <Button Content="Refresh now" Command="{Binding RefreshWishlistsCommand}" VerticalAlignment="Center" />
+            </StackPanel>
+          </Grid>
+          <Grid ColumnDefinitions="250,*" Margin="0,10">
+            <StackPanel VerticalAlignment="Center">
               <TextBlock Text="Browser engine" FontWeight="Medium" />
-              <TextBlock Text="Geizhals is read through Microsoft Edge WebView2" Classes="sub xs" />
+              <TextBlock Text="Price history and blocked pages are read through Microsoft Edge WebView2" Classes="sub xs" TextWrapping="Wrap" Margin="0,0,16,0" />
             </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
               <Ellipse Width="9" Height="9" Fill="{DynamicResource GoodBrush}" IsVisible="{Binding WebViewOk}" />
@@ -235,6 +313,7 @@
           </StackPanel>
           <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
             <Button Content="Open data folder" Command="{Binding OpenDataFolderCommand}" />
+            <Button Content="Clear picture cache" Command="{Binding ClearImageCacheCommand}" />
             <Button Content="GitHub" Command="{Binding OpenRepoCommand}" />
           </StackPanel>
         </Grid>

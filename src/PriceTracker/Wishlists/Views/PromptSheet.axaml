@@ -1,0 +1,20 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PriceTracker.Wishlists.ViewModels"
+             x:Class="PriceTracker.Wishlists.Views.PromptSheet"
+             x:DataType="vm:PromptViewModel">
+  <Border Classes="sheet" Width="420">
+    <StackPanel Spacing="16">
+      <StackPanel Spacing="4">
+        <TextBlock Text="{Binding Title}" Classes="title" FontSize="19" />
+        <TextBlock Text="{Binding Message}" Classes="body secondary" TextWrapping="Wrap" IsVisible="{Binding HasMessage}" />
+      </StackPanel>
+      <TextBox Name="Input" Text="{Binding Text}" Padding="12,9" FontSize="14" />
+      <Grid ColumnDefinitions="*,12,*">
+        <Button Theme="{StaticResource SecondaryButton}" Content="Cancel" Command="{Binding CancelCommand}" HorizontalAlignment="Stretch" Padding="14,10" />
+        <Button Grid.Column="2" Theme="{StaticResource PrimaryButton}" Content="{Binding ConfirmText}" Command="{Binding OkCommand}"
+                HorizontalAlignment="Stretch" Padding="14,10" IsDefault="True" />
+      </Grid>
+    </StackPanel>
+  </Border>
+</UserControl>

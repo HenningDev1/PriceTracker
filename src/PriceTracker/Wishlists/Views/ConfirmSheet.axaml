@@ -1,0 +1,19 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PriceTracker.Wishlists.ViewModels"
+             x:Class="PriceTracker.Wishlists.Views.ConfirmSheet"
+             x:DataType="vm:ConfirmViewModel">
+  <Border Classes="sheet" Width="400">
+    <StackPanel Spacing="18">
+      <StackPanel Spacing="6">
+        <TextBlock Text="{Binding Title}" Classes="title" FontSize="19" TextWrapping="Wrap" />
+        <TextBlock Text="{Binding Message}" Classes="body secondary" TextWrapping="Wrap" />
+      </StackPanel>
+      <Grid ColumnDefinitions="*,12,*">
+        <Button Theme="{StaticResource SecondaryButton}" Content="Cancel" Command="{Binding CancelCommand}" HorizontalAlignment="Stretch" Padding="14,10" IsCancel="True" />
+        <Button Grid.Column="2" Theme="{StaticResource PrimaryButton}" Content="{Binding ConfirmText}" Command="{Binding OkCommand}"
+                HorizontalAlignment="Stretch" Padding="14,10" Classes.danger="{Binding IsDestructive}" />
+      </Grid>
+    </StackPanel>
+  </Border>
+</UserControl>

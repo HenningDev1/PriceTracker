@@ -1,5 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.VisualTree;
 
 namespace PriceTracker.Views;
 
@@ -22,5 +24,12 @@ public partial class DealsView : UserControl
             int cols = Math.Max(1, (int)(w / (MinCard + Gap)));
             CardWidth = Math.Floor(w / cols);   // each cell = card + its 14 px right margin
         };
+    }
+
+    /// Clicking a card (but not one of its buttons) opens the game or item with its details.
+    private void OnCardTapped(object? sender, TappedEventArgs e)
+    {
+        if (e.Source is Visual v && v.FindAncestorOfType<Button>(includeSelf: true) != null) return;
+        if (sender is Control { DataContext: ViewModels.DealViewModel deal }) deal.OpenDetailsCommand.Execute(null);
     }
 }

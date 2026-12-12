@@ -41,6 +41,8 @@ public sealed class GameEntry
     public string? KeyPageUrl { get; set; }
     public decimal? KeyPrice { get; set; }
     public string? KeyShop { get; set; }
+    /// Direct link to the cheapest (non-gift) offer, via GG.deals.
+    public string? KeyOfferUrl { get; set; }
     public int KeyOffers { get; set; }
 
     public DateTime? LastChecked { get; set; }
@@ -88,6 +90,25 @@ public sealed class AppSettings
     public string Accent { get; set; } = "Green";
     public string FontFamily { get; set; } = "Inter";
     public double FontScale { get; set; } = 1.0;
+    /// Custom accent colour (#RRGGBB) used when <see cref="Accent"/> is "Custom".
+    public string CustomAccent { get; set; } = "#10B981";
+    /// Background tint palette, see ThemeService.Tints.
+    public string Tint { get; set; } = "Neutral";
+    /// Zooms the whole interface (0.8 – 1.4).
+    public double UiScale { get; set; } = 1.0;
+    /// Mica / acrylic sidebar where Windows supports it.
+    public bool TranslucentSidebar { get; set; } = false;
+
+    // Wishlists
+    /// Shop countries to include (Geizhals "hloc"), e.g. ["de"] or ["de","at"]. Empty = Geizhals default.
+    public List<string> ShopCountries { get; set; } = new() { "de" };
+    /// When true the cheapest offer is the one with the lowest price + shipping.
+    public bool CheapestIncludesShipping { get; set; } = true;
+    /// Refresh every wishlist price when the app starts.
+    public bool RefreshOnStartup { get; set; } = true;
+    public string? LastListId { get; set; }
+    /// Set once Price Tracker's old item list and the Wishlist app's lists were brought into the wishlists.
+    public bool WishlistsMigrated { get; set; }
 
     // Sources
     public string SteamProfile { get; set; } = "";
@@ -96,6 +117,8 @@ public sealed class AppSettings
     public string ItadApiKey { get; set; } = "";
     public string GgDealsApiKey { get; set; } = "";
     public bool TrackKeys { get; set; } = true;
+    /// Ignore "Steam Gift" offers (seller gifts the game to your account) – only real keys count.
+    public bool SkipSteamGifts { get; set; } = true;
 
     // Tracking
     public int RefreshHours { get; set; } = 6;

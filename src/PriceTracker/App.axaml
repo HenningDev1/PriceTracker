@@ -5,6 +5,11 @@
 
   <Application.Resources>
     <ResourceDictionary>
+      <!-- Colours, icons and control themes of the wishlist pages -->
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="avares://PriceTracker/Wishlists/Styles/Tokens.axaml" />
+        <ResourceInclude Source="avares://PriceTracker/Wishlists/Styles/Controls.axaml" />
+      </ResourceDictionary.MergedDictionaries>
       <ResourceDictionary.ThemeDictionaries>
         <ResourceDictionary x:Key="Light">
           <SolidColorBrush x:Key="WindowBg" Color="#F5F5F7" />
@@ -73,6 +78,26 @@
       <CornerRadius x:Key="ControlCornerRadius">8</CornerRadius>
       <CornerRadius x:Key="OverlayCornerRadius">10</CornerRadius>
       <Thickness x:Key="TextControlBorderThemeThickness">1</Thickness>
+
+      <!-- Default look of plain buttons. A control theme (not a style), so buttons with a theme of their own
+           – the wishlist pages use several – keep their look. -->
+      <ControlTheme x:Key="{x:Type Button}" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="Padding" Value="12,6" />
+        <Setter Property="FontSize" Value="{DynamicResource FontM}" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="Background" Value="{DynamicResource ChipBg}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+          <Setter Property="Background" Value="{DynamicResource PressedBg}" />
+          <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+        </Style>
+        <Style Selector="^:disabled /template/ ContentPresenter#PART_ContentPresenter">
+          <Setter Property="Opacity" Value="0.45" />
+        </Style>
+      </ControlTheme>
     </ResourceDictionary>
   </Application.Resources>
 
@@ -169,20 +194,6 @@
     </Style>
 
     <!-- ── Buttons ── -->
-    <Style Selector="Button">
-      <Setter Property="CornerRadius" Value="8" />
-      <Setter Property="Padding" Value="12,6" />
-      <Setter Property="FontSize" Value="{DynamicResource FontM}" />
-      <Setter Property="FontWeight" Value="Medium" />
-      <Setter Property="Background" Value="{DynamicResource ChipBg}" />
-      <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
-      <Setter Property="BorderThickness" Value="0" />
-      <Setter Property="Cursor" Value="Hand" />
-    </Style>
-    <Style Selector="Button:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="{DynamicResource PressedBg}" />
-      <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
-    </Style>
     <Style Selector="Button.accent">
       <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
       <Setter Property="Foreground" Value="{DynamicResource AccentForegroundBrush}" />
@@ -219,9 +230,6 @@
     </Style>
     <Style Selector="Button.danger:pointerover /template/ ContentPresenter#PART_ContentPresenter">
       <Setter Property="Foreground" Value="{DynamicResource DealBrush}" />
-    </Style>
-    <Style Selector="Button:disabled /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Opacity" Value="0.45" />
     </Style>
 
     <Style Selector="PathIcon">

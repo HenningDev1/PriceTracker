@@ -22,7 +22,7 @@ public sealed partial class MainViewModel : ObservableObject
     private readonly DispatcherTimer _clock;
 
     public GamesPageViewModel Games { get; }
-    public ItemsPageViewModel Items { get; }
+    public WishlistsPageViewModel Wishlists { get; }
     public DealsPageViewModel Deals { get; }
     public SettingsPageViewModel Settings { get; }
 
@@ -34,18 +34,18 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty] private bool _isBusy;
     [ObservableProperty] private string _lastRefreshText = "";
 
-    public MainViewModel(Tracker tracker)
+    public MainViewModel(Tracker tracker, global::PriceTracker.Wishlists.ViewModels.WishlistsViewModel wishlists)
     {
         _tracker = tracker;
         Games = new GamesPageViewModel(tracker);
-        Items = new ItemsPageViewModel(tracker);
+        Wishlists = new WishlistsPageViewModel(tracker, wishlists);
         Deals = new DealsPageViewModel(tracker);
         Settings = new SettingsPageViewModel(tracker);
 
         Nav = new ObservableCollection<NavItem>
         {
             new() { Key = "Games", Label = "Games", Icon = Icons.Gamepad },
-            new() { Key = "Items", Label = "Wishlist", Icon = Icons.Bag },
+            new() { Key = "Items", Label = "Wishlists", Icon = Icons.Bag },
             new() { Key = "Deals", Label = "Deals", Icon = Icons.Flame },
             new() { Key = "Settings", Label = "Settings", Icon = Icons.Gear },
         };
@@ -68,7 +68,6 @@ public sealed partial class MainViewModel : ObservableObject
     public void ReloadPages()
     {
         Games.Reload();
-        Items.Reload();
         Deals.Reload();
         Nav.First(n => n.Key == "Deals").Badge = Deals.Count;
         UpdateLastRefresh();
@@ -79,7 +78,7 @@ public sealed partial class MainViewModel : ObservableObject
 
     private PageViewModel PageFor(string key) => key switch
     {
-        "Items" => Items,
+        "Items" => Wishlists,
         "Deals" => Deals,
         "Settings" => Settings,
         _ => Games,
@@ -94,6 +93,30 @@ public sealed partial class MainViewModel : ObservableObject
     }
 
     public void Navigate(string key) => SelectedNav = Nav.First(n => n.Key == key);
+
+    /// Opens a game on the Games page with its details and price history.
+    public void ShowGame(int appId)
+    {
+        Navigate("Games");
+        if (!Games.Games.Any(g => g.AppId == appId)) Games.Filter = "";
+        Games.Selected = Games.Games.FirstOrDefault(g => g.AppId == appId) ?? Games.Selected;
+    }
+
+    /// Opens a wishlist product in its list with the price history pane.
+    public void ShowWishlistItem(global::PriceTracker.Wishlists.Models.WishEntry entry)
+    {
+        var hub = Wishlists.Hub;
+        foreach (var list in hub.Lists)
+        {
+            var vm = list.Entries.SelectMany(e => e.IsFolder ? e.Children.Prepend(e) : [e]).FirstOrDefault(e => e.Model == entry);
+            if (vm is null) continue;
+            Navigate("Items");
+            hub.Select(list);
+            if (vm.Parent is { } folder) folder.IsExpanded = true;
+            if (hub.Details?.Entry != vm) hub.ShowDetails(vm);
+            return;
+        }
+    }
 
     [RelayCommand] private Task RefreshAll() => _tracker.RefreshAllAsync(syncWishlist: true);
 }

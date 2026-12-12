@@ -1,0 +1,171 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PriceTracker.Wishlists.ViewModels"
+                          xmlns:c="using:PriceTracker.Wishlists.Controls"
+             x:Class="PriceTracker.Wishlists.Views.DecorateSheet"
+             x:DataType="vm:DecorateViewModel">
+  <Border Classes="sheet" Width="680" Padding="0">
+    <Grid RowDefinitions="Auto,*,Auto" MaxHeight="740">
+      <!-- Live preview -->
+      <Border Background="{Binding List.Cover.Brush}" CornerRadius="22,22,0,0" Height="128" ClipToBounds="True">
+        <Panel>
+          <c:PatternLayer Pattern="{Binding List.Pattern}" Ink="#38FFFFFF" />
+          <StackPanel Orientation="Horizontal" Spacing="18" Margin="26,0" VerticalAlignment="Center">
+            <Border Classes="coverIcon" Width="64" Height="64" CornerRadius="18">
+              <Path Classes="icon white" Data="{Binding List.Icon.Geometry}" Width="30" Height="30" StrokeThickness="2" />
+            </Border>
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Text="{Binding List.Name}" Classes="coverTitle" FontSize="28"
+                         FontFamily="{Binding List.TitleFont}" FontWeight="{Binding List.TitleWeight}" MaxWidth="420" TextTrimming="CharacterEllipsis" />
+              <TextBlock Text="{Binding List.Summary}" Foreground="#E6FFFFFF" FontSize="13" />
+            </StackPanel>
+          </StackPanel>
+        </Panel>
+      </Border>
+
+      <ScrollViewer Grid.Row="1" Padding="26,18,26,8">
+        <StackPanel Spacing="18">
+          <!-- Name -->
+          <Grid ColumnDefinitions="*,14,*">
+            <StackPanel Spacing="6">
+              <TextBlock Text="Name" Classes="section" />
+              <TextBox Text="{Binding Name}" />
+            </StackPanel>
+            <StackPanel Grid.Column="2" Spacing="6">
+              <TextBlock Text="Subtitle" Classes="section" />
+              <TextBox Text="{Binding Description}" Watermark="Birthday, Christmas, PC build…" />
+            </StackPanel>
+          </Grid>
+
+          <!-- Cover -->
+          <StackPanel Spacing="8">
+            <TextBlock Text="Cover" Classes="section" />
+            <ItemsControl ItemsSource="{Binding Covers}">
+              <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="vm:Choice">
+                  <Button Theme="{StaticResource PickerChip}" Classes.selected="{Binding IsSelected}" Command="{Binding PickCommand}"
+                          ToolTip.Tip="{Binding Name}" Margin="0,0,6,6">
+                    <Border Width="58" Height="38" CornerRadius="10" Background="{Binding Brush}" />
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+
+          <!-- Icon -->
+          <StackPanel Spacing="8">
+            <TextBlock Text="Icon" Classes="section" />
+            <ItemsControl ItemsSource="{Binding Icons}">
+              <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="vm:Choice">
+                  <Button Theme="{StaticResource PickerChip}" Classes.selected="{Binding IsSelected}" Command="{Binding PickCommand}"
+                          ToolTip.Tip="{Binding Name}" Margin="0,0,4,4">
+                    <Border Width="38" Height="38" CornerRadius="10" Background="{DynamicResource BgCardBrush}">
+                      <Path Classes="icon primary" Data="{Binding Icon.Geometry}" Width="19" Height="19" />
+                    </Border>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+
+          <!-- Pattern -->
+          <StackPanel Spacing="8">
+            <TextBlock Text="Pattern" Classes="section" />
+            <ItemsControl ItemsSource="{Binding Patterns}">
+              <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="vm:Choice">
+                  <Button Theme="{StaticResource PickerChip}" Classes.selected="{Binding IsSelected}" Command="{Binding PickCommand}" Margin="0,0,6,6">
+                    <StackPanel Spacing="3">
+                      <Border Width="62" Height="40" CornerRadius="10" Background="{Binding $parent[UserControl].((vm:DecorateViewModel)DataContext).List.Cover.Brush}" ClipToBounds="True">
+                        <c:PatternLayer Pattern="{Binding Text}" Ink="#66FFFFFF" Spacing="12" />
+                      </Border>
+                      <TextBlock Text="{Binding Name}" Classes="caption" HorizontalAlignment="Center" />
+                    </StackPanel>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+
+          <!-- Title font -->
+          <StackPanel Spacing="8">
+            <TextBlock Text="Title font" Classes="section" />
+            <ItemsControl ItemsSource="{Binding TitleStyles}">
+              <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="vm:Choice">
+                  <Button Theme="{StaticResource PickerChip}" Classes.selected="{Binding IsSelected}" Command="{Binding PickCommand}" Margin="0,0,6,6">
+                    <Border Width="86" Height="54" CornerRadius="10" Background="{DynamicResource BgCardBrush}">
+                      <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="Wish" FontSize="19" HorizontalAlignment="Center" FontWeight="{Binding TitleStyle.Weight}"
+                                   FontFamily="{Binding TitleStyle.DisplayFamily}" />
+                        <TextBlock Text="{Binding Name}" Classes="caption" FontSize="10.5" HorizontalAlignment="Center" />
+                      </StackPanel>
+                    </Border>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+
+          <!-- Layout & options -->
+          <Border Classes="group">
+            <StackPanel>
+              <Grid ColumnDefinitions="*,Auto" Margin="16,10">
+                <TextBlock Text="Layout" Classes="body" VerticalAlignment="Center" />
+                <Border Grid.Column="1" Classes="segments">
+                  <StackPanel Orientation="Horizontal">
+                    <RadioButton Theme="{StaticResource Segment}" GroupName="dlayout" Content="List" IsChecked="{Binding IsList}" />
+                    <RadioButton Theme="{StaticResource Segment}" GroupName="dlayout" Content="Grid" IsChecked="{Binding IsGrid}" />
+                  </StackPanel>
+                </Border>
+              </Grid>
+              <Border Classes="separator" Margin="16,0" />
+              <Grid ColumnDefinitions="*,Auto" Margin="16,6">
+                <StackPanel VerticalAlignment="Center">
+                  <TextBlock Text="Ranking" Classes="body" />
+                  <TextBlock Text="Number items #1, #2 … and drag them into order" Classes="caption" />
+                </StackPanel>
+                <ToggleSwitch Grid.Column="1" IsChecked="{Binding Ranked}" OnContent="" OffContent="" MinWidth="0" />
+              </Grid>
+              <Border Classes="separator" Margin="16,0" />
+              <Grid ColumnDefinitions="*,Auto" Margin="16,6">
+                <TextBlock Text="Product pictures" Classes="body" VerticalAlignment="Center" />
+                <ToggleSwitch Grid.Column="1" IsChecked="{Binding ShowImages}" OnContent="" OffContent="" MinWidth="0" />
+              </Grid>
+              <Border Classes="separator" Margin="16,0" />
+              <Grid ColumnDefinitions="*,Auto" Margin="16,6">
+                <TextBlock Text="Shipping costs" Classes="body" VerticalAlignment="Center" />
+                <ToggleSwitch Grid.Column="1" IsChecked="{Binding ShowShipping}" OnContent="" OffContent="" MinWidth="0" />
+              </Grid>
+              <Border Classes="separator" Margin="16,0" />
+              <Grid ColumnDefinitions="*,Auto" Margin="16,6">
+                <TextBlock Text="Notes" Classes="body" VerticalAlignment="Center" />
+                <ToggleSwitch Grid.Column="1" IsChecked="{Binding ShowNotes}" OnContent="" OffContent="" MinWidth="0" />
+              </Grid>
+              <Border Classes="separator" Margin="16,0" />
+              <Grid ColumnDefinitions="*,Auto" Margin="16,6">
+                <TextBlock Text="Tint cards with the cover colour" Classes="body" VerticalAlignment="Center" />
+                <ToggleSwitch Grid.Column="1" IsChecked="{Binding TintedCards}" OnContent="" OffContent="" MinWidth="0" />
+              </Grid>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </ScrollViewer>
+
+      <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto" Margin="26,14,26,22">
+        <Button Theme="{StaticResource SecondaryButton}" Command="{Binding SurpriseCommand}">
+          <StackPanel Orientation="Horizontal" Spacing="7">
+            <Path Classes="icon primary" Data="{StaticResource IconDice}" Width="15" Height="15" />
+            <TextBlock Text="Surprise me" />
+          </StackPanel>
+        </Button>
+        <Button Grid.Column="2" Theme="{StaticResource PrimaryButton}" Content="Done" Command="{Binding DoneCommand}" MinWidth="110" IsDefault="True" />
+      </Grid>
+    </Grid>
+  </Border>
+</UserControl>
