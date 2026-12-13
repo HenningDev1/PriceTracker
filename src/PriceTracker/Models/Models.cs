@@ -117,7 +117,7 @@ public sealed class AppSettings
     public string ItadApiKey { get; set; } = "";
     public string GgDealsApiKey { get; set; } = "";
     public bool TrackKeys { get; set; } = true;
-    /// Ignore "Steam Gift" offers (seller gifts the game to your account) – only real keys count.
+    /// Ignore "AlterGift" offers for key prices; keys and normal Steam gifts count. (Name kept for saved settings.)
     public bool SkipSteamGifts { get; set; } = true;
 
     // Tracking

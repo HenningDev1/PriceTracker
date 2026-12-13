@@ -1,4 +1,4 @@
-using Avalonia.Threading;
+﻿using Avalonia.Threading;
 using PriceTracker.Models;
 
 namespace PriceTracker.Services;
@@ -121,7 +121,7 @@ public sealed class Tracker
         {
             IsBusy = false;
             DataChanged?.Invoke();
-            Status(errors.Count == 0 ? $"Updated {DateTime.Now:HH:mm}" : string.Join("  ·  ", errors));
+            Status(errors.Count == 0 ? $"Updated {DateTime.Now:HH:mm}" : string.Join("  Â·  ", errors));
         }
     }
 
@@ -149,7 +149,7 @@ public sealed class Tracker
 
     private async Task<int> SyncWishlistCoreAsync()
     {
-        Status("Reading your Steam wishlist…");
+        Status("Reading your Steam wishlistâ€¦");
         var id = await SteamService.ResolveSteamIdAsync(Settings.SteamProfile);
         var ids = await SteamService.GetWishlistAsync(id);
         var set = ids.ToHashSet();
@@ -193,7 +193,7 @@ public sealed class Tracker
         var games = (only ?? Data.Games).ToList();
         if (games.Count == 0) return;
 
-        Status("Checking Steam prices…");
+        Status("Checking Steam pricesâ€¦");
         var apps = (await SteamService.GetAppsAsync(games.Select(g => g.AppId).ToList(), Settings.Country))
             .ToDictionary(a => a.AppId);
         foreach (var g in games)
@@ -211,7 +211,7 @@ public sealed class Tracker
 
         if (!string.IsNullOrWhiteSpace(Settings.ItadApiKey))
         {
-            Status("Looking up all-time lows…");
+            Status("Looking up all-time lowsâ€¦");
             try
             {
                 var lows = await ItadService.GetSteamLowsAsync(Settings.ItadApiKey, games.Select(g => g.AppId), Settings.Country);
@@ -226,7 +226,7 @@ public sealed class Tracker
         string? ggError = null;
         if (!string.IsNullOrWhiteSpace(Settings.GgDealsApiKey))
         {
-            Status("Checking GG.deals…");
+            Status("Checking GG.dealsâ€¦");
             try { gg = await GgDealsService.GetPricesAsync(Settings.GgDealsApiKey, games.Select(g => g.AppId).ToList(), Settings.Country); }
             catch (Exception ex) { ggError = ex.Message; Status(ex.Message); }
         }
@@ -241,9 +241,9 @@ public sealed class Tracker
             {
                 g.GgDealsUrl = ggp.Url;
                 g.KeyHistoricLow = ggp.HistoricalKeyshops;
-                // ITAD's low is Steam-specific; GG.deals' retail low covers all official stores – use it if ITAD has none.
+                // ITAD's low is Steam-specific; GG.deals' retail low covers all official stores â€“ use it if ITAD has none.
                 if (string.IsNullOrWhiteSpace(Settings.ItadApiKey)) g.SteamHistoricLow = ggp.HistoricalRetail;
-                // With "Skip Steam gifts" the price comes from the offer list (below), not this mixed value.
+                // With "Skip AlterGifts" the price comes from the offer list (below), not this mixed value.
                 if (Settings.TrackKeys && ggp.CurrentKeyshops.HasValue && !(Settings.SkipSteamGifts && BrowserFetcher.IsAvailable))
                 {
                     g.KeyPrice = ggp.CurrentKeyshops;
@@ -256,7 +256,7 @@ public sealed class Tracker
             bool fromOfferList = Settings.TrackKeys && Settings.SkipSteamGifts && BrowserFetcher.IsAvailable && !g.IsFree && g.GgDealsUrl != null;
             if (Settings.TrackKeys && !g.IsFree && !keyFresh && !fromOfferList)
             {
-                Status($"Checking key prices {i}/{games.Count} · {g.Name}");
+                Status($"Checking key prices {i}/{games.Count} Â· {g.Name}");
                 try
                 {
                     g.KeyPageUrl ??= await KeyForSteamService.FindPageAsync(g.Name);
@@ -270,7 +270,7 @@ public sealed class Tracker
                         keyFresh = true;
                     }
                 }
-                catch (Exception ex) { g.LastError = "Keys: " + (ggError != null ? ggError + " — " : "") + ex.Message; }
+                catch (Exception ex) { g.LastError = "Keys: " + (ggError != null ? ggError + " â€” " : "") + ex.Message; }
             }
             g.LastChecked = DateTime.Now;
             // Only record key prices we actually just saw (a stale value would fake a flat line).
@@ -290,7 +290,7 @@ public sealed class Tracker
             foreach (var g in steamDue)
             {
                 k++;
-                Status($"Loading Steam price history {k}/{steamDue.Count} · {g.Name}");
+                Status($"Loading Steam price history {k}/{steamDue.Count} Â· {g.Name}");
                 try
                 {
                     g.ItadId ??= await ItadService.LookupAsync(Settings.ItadApiKey, g.AppId);
@@ -314,7 +314,7 @@ public sealed class Tracker
         foreach (var g in due)
         {
             n++;
-            Status(offerList ? $"Checking keys (no gifts) {n}/{due.Count} · {g.Name}" : $"Loading price history {n}/{due.Count} · {g.Name}");
+            Status(offerList ? $"Checking keys (no AlterGifts) {n}/{due.Count} Â· {g.Name}" : $"Loading price history {n}/{due.Count} Â· {g.Name}");
             bool wantHistory = HistoryDue(g);
             try
             {
@@ -326,10 +326,10 @@ public sealed class Tracker
                 }
                 if (offerList && g.GgDealsUrl != null)
                 {
-                    var keys = offers.Where(o => !o.IsGift).OrderBy(o => o.Price).ToList();
+                    var keys = offers.Where(o => !o.IsAlterGift).OrderBy(o => o.Price).ToList();
                     var best = keys.FirstOrDefault();
                     g.KeyPrice = best?.Price;
-                    g.KeyShop = best == null ? (offers.Count > 0 ? "Only Steam gifts listed" : null) : best.Shop;
+                    g.KeyShop = best == null ? (offers.Count > 0 ? "Only AlterGifts listed" : null) : best.Shop;
                     g.KeyOffers = keys.Count;
                     g.KeyOfferUrl = best?.Url;
                     g.KeySource = "GG.deals";
@@ -350,7 +350,7 @@ public sealed class Tracker
     private async Task RefreshWishlistsCoreAsync()
     {
         if (Wishlists is not { HasProducts: true } w) return;
-        Status("Checking wishlist prices…");
+        Status("Checking wishlist pricesâ€¦");
         var failed = await w.RefreshAllAsync(quiet: true);
         if (failed > 0) throw new InvalidOperationException($"{failed} price(s) couldn't be loaded");
     }

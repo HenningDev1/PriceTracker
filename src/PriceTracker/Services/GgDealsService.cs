@@ -117,8 +117,8 @@ public static class GgDealsService
 
     public sealed record KeyOffer(string Title, string Shop, decimal Price, string? Url)
     {
-        /// "Steam Gift", "AlterGift" …: the seller sends the game as a gift from their own account – riskier than a key.
-        public bool IsGift => System.Text.RegularExpressions.Regex.IsMatch(Title, @"gift", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+        /// "AlterGift": a reseller gifts the game from an account in another region – excluded. Normal Steam gifts count.
+        public bool IsAlterGift => System.Text.RegularExpressions.Regex.IsMatch(Title, @"alter[\s-]*gift", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
     }
 
     /// Every key-shop offer on a GG.deals game page (title says "Steam Gift" / "Steam CD Key" / …).

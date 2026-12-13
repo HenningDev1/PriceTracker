@@ -79,13 +79,13 @@ public static class SelfTest
             if (h.Count == 0) throw new Exception("empty history");
             return $"Cuphead: {h.Count} points since {h[0].Time:yyyy-MM-dd}, store low {Format.Money(h.Min(x => x.A))}, key low {Format.Money(h.Min(x => x.B))}";
         });
-        await Step("GG.deals key offers without Steam gifts", async () =>
+        await Step("GG.deals key offers without AlterGifts", async () =>
         {
             var (offers, _) = await GgDealsService.GetPageAsync("https://gg.deals/game/satisfactory/", includeHistory: false);
             if (offers.Count == 0) throw new Exception("no offers read");
-            var gift = offers.Where(o => o.IsGift).MinBy(o => o.Price);
-            var key = offers.Where(o => !o.IsGift).MinBy(o => o.Price);
-            return $"Satisfactory: {offers.Count} offers, cheapest gift {Format.Money(gift?.Price)} ({gift?.Shop}), cheapest key {Format.Money(key?.Price)} ({key?.Title})";
+            var gift = offers.Where(o => o.IsAlterGift).MinBy(o => o.Price);
+            var key = offers.Where(o => !o.IsAlterGift).MinBy(o => o.Price);
+            return $"Satisfactory: {offers.Count} offers, cheapest AlterGift {Format.Money(gift?.Price)} ({gift?.Shop}), cheapest key {Format.Money(key?.Price)} ({key?.Title})";
         });
         Line("done");
     }
